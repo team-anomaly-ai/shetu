@@ -9,10 +9,10 @@
 # AI NOTE:     A model here is a promise to the frontend. Changing a field name or type is a
 #              shared-interface change (AGENTS.md, "Changing a shared interface").
 
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.ai.schemas import Turn
 
@@ -62,7 +62,7 @@ class CaseSummaryOut(BaseModel):
     manager_name: str
     leave_start: date
     leave_end: date
-    stage: Literal["map", "hold", "fit"]
+    stage: Literal["map", "cover", "hold", "fit"]
 
 
 class CaseOut(CaseSummaryOut):
@@ -100,7 +100,108 @@ class InterviewReplyOut(BaseModel):
 
 
 class DecisionRequest(BaseModel):
-    """Body of PATCH /api/cases/{id}/duties/{duty_id}: the employee's decision on one duty."""
+    """Body of PATCH /api/cases/{id}/duties/{duty_id}.
 
-    decision: Literal["confirm", "dismiss"]
+    `decision` is the employee's confirm or dismiss. `hours_per_week` (added 2026-12-17, T10) lets the
+    employee or the manager state how many hours a week the duty takes. Send either or both. Hours are
+    only ever set by a person, never by the AI. CONTRACT: docs/API-CONTRACT.md.
+    """
+
+    decision: Literal["confirm", "dismiss"] | None = None
+    hours_per_week: float | None = Field(default=None, ge=0, le=80)
+
+    @model_validator(mode="after")
+    def _something_to_change(self) -> "DecisionRequest":
+        if self.decision is None and self.hours_per_week is None:
+            raise ValueError("send a decision, hours_per_week, or both")
+        return self
+
+
+# ---- Cover plan (T10, proposed 2026-12-17). CONTRACT: docs/API-CONTRACT.md. ----
+
+
+class AssignmentOut(BaseModel):
+    """CONTRACT: "Assignment". `rationale` is the AI's one plain sentence; it is never a reason for leave."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    case_id: str
+    duty_id: str
+    cover_person_id: str
+    start_date: date
+    end_date: date
+    rationale: str
+    status: Literal["proposed", "approved"]
+
+
+class AvailabilityOut(BaseModel):
+    """CONTRACT: "Availability"."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    case_id: str
+    person_id: str
+    spare_hours_per_week: float
+    given_on: date
+
+
+class FindingOut(BaseModel):
+    """CONTRACT: "Finding": the result of one rule check, passing or failing."""
+
+    rule: Literal["R3", "R4", "R9"]
+    ok: bool
+    message: str
+    duty_id: str | None = None
+    person_id: str | None = None
+    first_uncovered_date: date | None = None
+    week_start: date | None = None
+
+
+class CoverPlanOut(BaseModel):
+    """CONTRACT: "Cover plan". `findings` are recomputed on every read; `mode` is null before the first proposal."""
+
+    case_id: str
+    assignments: list[AssignmentOut]
+    availability: list[AvailabilityOut]
+    findings: list[FindingOut]
+    can_approve: bool
+    approved: bool
+    mode: Literal["replay", "live"] | None
+
+
+class AvailabilityRequest(BaseModel):
+    """Body of PUT /api/cases/{id}/availability."""
+
+    person_id: str
+    spare_hours_per_week: float = Field(ge=0, le=80)
+
+
+class AssignmentPatch(BaseModel):
+    """Body of PATCH /api/cases/{id}/assignments/{assignment_id}. Send any of the three."""
+
+    cover_person_id: str | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+
+
+class AuditEventOut(BaseModel):
+    """CONTRACT: "Audit event". Never holds interview text or any reason for leave."""
+
+    id: str
+    case_id: str
+    actor_id: str
+    actor_name: str
+    action: str
+    duty_id: str | None
+    at: datetime
+
+
+class PersonOut(BaseModel):
+    """CONTRACT: "Person". `duties_covered` is a count, never a score or a ranking."""
+
+    id: str
+    name: str
+    role: Literal["employee", "manager", "hr", "colleague"]
+    duties_covered: int
 

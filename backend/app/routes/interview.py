@@ -152,26 +152,42 @@ def decide_duty(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ) -> Duty:
-    """The employee confirms or dismisses one duty. Writes one audit event.
+    """The employee confirms or dismisses one duty; the employee or the manager may state its hours.
 
-    CONTRACT: docs/API-CONTRACT.md, "Confirm or dismiss a duty". A person may change their mind, so
-    confirming a dismissed duty (or the other way round) is allowed; each change is audited.
-    Errors: 401 signed out, 403 not the employee of the case, 404 unknown case or duty, 422 a bad body.
+    CONTRACT: docs/API-CONTRACT.md, "Confirm or dismiss a duty" and, proposed in T10, "Set hours on a
+    duty". A person may change their mind, so confirming a dismissed duty (or the other way round) is
+    allowed; each change is audited (`duty_confirmed`, `duty_dismissed`, `duty_hours_set`).
+    SECURITY: a decision is the employee's alone. Hours may be set by the employee or the manager of
+    the case, never by the AI.
+    Errors: 401 signed out, 403 not allowed, 404 unknown case or duty, 422 a bad body.
     """
-    case = _employee_case(case_id, user, db)
+    case = db.get(Case, case_id)
+    if case is None:
+        raise ApiError(404, "case_not_found", f"There is no case {case_id}.")
+    is_employee = user.role == "employee" and case.employee_id == user.id
+    is_manager = user.role == "manager" and case.manager_id == user.id
+    if body.decision is not None and not is_employee:
+        raise ApiError(403, "forbidden", "Only the employee of this case can do this.")
+    if not (is_employee or is_manager):
+        raise ApiError(403, "forbidden", "Only the employee or the manager of this case can do this.")
     duty = db.get(Duty, duty_id)
     if duty is None or duty.case_id != case.id:
         raise ApiError(404, "duty_not_found", f"There is no duty {duty_id} in case {case_id}.")
 
-    duty.confirmation = "confirmed" if body.decision == "confirm" else "dismissed"
-    db.add(
-        AuditEvent(
-            case_id=case.id,
-            actor_id=user.id,
-            action="duty_confirmed" if body.decision == "confirm" else "duty_dismissed",
-            duty_id=duty.id,
-            at=datetime.now(timezone.utc),
+    now = datetime.now(timezone.utc)
+    if body.decision is not None:
+        duty.confirmation = "confirmed" if body.decision == "confirm" else "dismissed"
+        db.add(
+            AuditEvent(
+                case_id=case.id,
+                actor_id=user.id,
+                action="duty_confirmed" if body.decision == "confirm" else "duty_dismissed",
+                duty_id=duty.id,
+                at=now,
+            )
         )
-    )
+    if body.hours_per_week is not None:
+        duty.hours_per_week = body.hours_per_week
+        db.add(AuditEvent(case_id=case.id, actor_id=user.id, action="duty_hours_set", duty_id=duty.id, at=now))
     db.commit()
     return duty

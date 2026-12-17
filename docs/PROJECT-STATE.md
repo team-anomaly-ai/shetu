@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-11-30 (T8 put up for review), previously after pull requests #2 to #36: the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) are all merged. **Thursday 26 November 2026 is the final date for the 10 to 15% progress presentation (online, every member present).** The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
+Last updated: 2026-12-17, after pull requests #2 to #41 (#40 is the Class 03 homework, #41 the Update 2 plan and the proposed cover contract): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
 
 ## Milestones
 
@@ -18,14 +18,18 @@ Last updated: 2026-11-30 (T8 put up for review), previously after pull requests 
 
 ## What works now
 
-**On `main`** (all synthetic data; 60 backend tests in CI, plus the frontend type check and build):
+**On `main`** (all synthetic data; 94 backend tests in CI, plus the frontend type check and build):
 - **Backend (T1):** FastAPI and SQLite, seeded accounts, sign-in with a signed session cookie, `GET /api/me`, `GET /api/cases` and `GET /api/cases/{id}` (with the employee's and manager's names) with a server-side permission check, `GET /healthz`. `backend/README.md` says how to run it.
 - **Evidence rules (T4, Nazha):** R1 (is the quote really in the employee's words) and R2 (a suggested duty counts only after a person confirms it), with tests and CI.
 - **Synthetic cases (T7, Nazha):** three cases with answer keys in `eval/`, in English, Banglish and Bangla.
 - **AI gateway (T3, Mahadi):** `extract_duties` with a replay adapter and one recorded Banglish reply. **It is replay only: no live model is chosen, so every run is a recording and must be called one.**
 - **Frontend skeleton (T2, Tonni):** React, Vite and TypeScript in `frontend/`: sign-in, the case list and the case page with the Role Map. `frontend/README.md` says how to run it.
 
-**Built, in review (T5, Maruf):** the interview route and the confirm or dismiss route, joining the gateway, the rules and an audit event (20 tests, 80 in total). How it works: `docs/CODE-EXPLANATION.md`.
+- **Interview and confirm routes (T5, Maruf):** `POST /api/cases/{id}/interview/reply` and `PATCH /api/cases/{id}/duties/{duty_id}` join the gateway, the rules and an audit event. How it works: `docs/CODE-EXPLANATION.md`.
+- **Replay fixtures (T8, Mahadi):** the gateway answers all three synthetic cases (English, Banglish, Bangla) in replay mode, checked against their answer keys. The replies were written from those keys, so this tests the plumbing, not model accuracy.
+- **Selenium browser tests (T9, Nazha):** `e2e/` (`python -m pytest e2e -v`, needs Chrome; not in CI).
+- **Frontend restyle (T2, Tonni):** the Congress look (decision 34). The screens are still sign-in, the case list and the case page; the other screens are not built.
+- **Cover plan routes (T11, Maruf; in review, 110 tests):** cover, availability, assignment, approve, audit and people routes, with `STUB(T12)` for `propose_cover` and `STUB(T13)` for the rules R3, R4 and R9 in `backend/app/cover_stubs.py`. The cover contract they follow is **proposed, not agreed**. How it works: `docs/CODE-EXPLANATION.md`.
 
 The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/learn/index.html`. The full plan, slides and Excel draft are in `docs/planning/`.
 
@@ -33,12 +37,11 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 
 | Board row | What | Who | Where |
 |---|---|---|---|
-| T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | not started on GitHub (optional for the 29 November presentation) |
-| T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | Issue #30, in review (replay only) |
+| T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | not started on GitHub |
 
 ## Next up
 
-1. **Thursday 26 November: the 10 to 15% progress presentation.** Follow the schedule at the top of the [progress plan](UPDATE-1-PLAN.md). Take ideas, not stacks, from the Congress build (decided 23 November). The owners are confirmed and the shared contract (`docs/API-CONTRACT.md`) is agreed. Agree how to answer the instructor and record settled product decisions in `docs/DECISIONS.md`. Record confirmed roles here and in `CONTRIBUTIONS.md`.
+1. **Update 2 plan** (`docs/UPDATE-2-PLAN.md`, merged in #41): the stages are Map, Cover, Hold, Fit (decision 35, proposed). T12 `propose_cover` (Mahadi), T13 rules R3, R4, R9 and the cover Selenium flow (Nazha), T14 frontend: T6 first, then the overview, Cover tab and audit (Tonni), T11 routes (Maruf, in review). Class 03 homework: `docs/homework/class-03/README.md`. Record settled product decisions in `docs/DECISIONS.md`.
 2. Get the FastAPI, React/Vite and SQLite foundation running, including sign-in, CI and the AI gateway with replay. Then connect interview, evidence, confirmation, and dated cover approval as one flow.
 3. Write the first six synthetic cases in parallel. Compare live model candidates on those cases and prepare a labeled replay for the checkpoint. Attempt the HOLD change-parsing spike once the MAP path is working.
 4. Stretch, in order: hourglass chart, then voice input (first stretch feature, after HOLD works).
@@ -96,13 +99,18 @@ This list lags by one: the pull request that updates this file cannot list itsel
 | #34 | Rule R1: ignore case and require 3 words (T4) | NazhaTarannum | SpicyFalcon619 |
 | #35 | Selenium end-to-end browser tests (T9) | NazhaTarannum | SpicyFalcon619 |
 | #36 | Frontend restyle in the Congress look (T2); decision 34 | tonni19 | SpicyFalcon619 |
+| #37 | Project state after pull requests 32 to 36 | SpicyFalcon619 | tonni19, approved by tonni19 |
+| #38 | Fix the sign-in form cut off at the top on short windows (T2) | tonni19 | SpicyFalcon619, approved by SpicyFalcon619 |
+| #39 | Replay fixtures for the three synthetic cases and a gateway check (T8; Issue #30) | HasanGMS0047 | SpicyFalcon619, approved by SpicyFalcon619 |
+| #40 | Class 03 homework: teardown, interviews, canvas, screens, payments, split four ways | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
+| #41 | Update 2 plan, proposed cover contract (T10), decision 35 | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19. The other three members have not yet confirmed the contract |
 
 ## Things every assistant should know right now
 
 - **Project layout.** Import the backend as `app...`, never `backend.app...`; tests run from the repo root or `backend/`; every source file has the standard header; check open pull requests before creating files. `AGENTS.md`: "Project layout and names" and "Avoiding conflicts". A guard test (`backend/tests/test_conventions.py`) and `.github/CODEOWNERS` back this up.
 - **Positioning (working answer, decision 28).** Shetu is role-continuity software, not a generic work manager: it manages a role through one absence and its return. Do not build task boards, time tracking, productivity scoring or auto-assignment (`AGENTS.md` rule 12). Wording is gender-neutral (rule 11). Details: `docs/planning/08-Positioning-and-Strategy.md`.
 - **Coordinate before you act.** Read `docs/TEAM-BOARD.md` and `docs/API-CONTRACT.md` at the start of every session, check on `origin/main` that the parts you depend on are really merged, and use labelled stubs (`STUB(T#)`) rather than guessing or building someone else's part. The rules are in `AGENTS.md`, section "Coordinate before you act".
-- Merged code: the backend (T1), evidence rules (T4), synthetic cases (T7), the AI gateway in replay mode (T3) and the frontend skeleton (T2). **No live AI model exists yet; every AI answer is a labelled replay.** Do not assume any other file or function is there; check `origin/main` and `docs/TEAM-BOARD.md`.
+- Merged code: the backend (T1), evidence rules (T4), synthetic cases (T7), the AI gateway in replay mode (T3, T8), the interview and confirm routes (T5), the Selenium tests (T9) and the frontend (T2). **No live AI model exists yet; every AI answer is a labelled replay.** Do not assume any other file or function is there; check `origin/main` and `docs/TEAM-BOARD.md`.
 - Voice input is a **stretch** feature (decision 16), not cut and not in the first version.
 - Speaker scripts exist for all ten slides (decision 22). **Tonni's parts (the elevator speech, slides 2 and 3) are exactly as she wrote them: never edit or "improve" them.** The scripts for slides 4 to 10 are drafts that Mahadi, Maruf and Nazha edit into their own words, so those may change.
 - The deck wording fixes 1 to 5 are applied (decision 19). The bank statistic is a net fall in the count, never "women who left".

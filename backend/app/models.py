@@ -45,7 +45,7 @@ class Case(Base):
     manager_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     leave_start: Mapped[date] = mapped_column(Date)  # inclusive
     leave_end: Mapped[date] = mapped_column(Date)  # inclusive
-    stage: Mapped[str] = mapped_column(String(10), default="map")  # "map" | "hold" | "fit"
+    stage: Mapped[str] = mapped_column(String(10), default="map")  # "map" | "cover" | "hold" | "fit"
 
     duties: Mapped[list["Duty"]] = relationship(back_populates="case", order_by="Duty.id")
     # The two people, so a screen can show a name instead of an id. `foreign_keys` says which column
@@ -108,4 +108,40 @@ class AuditEvent(Base):
     action: Mapped[str] = mapped_column(String(30))  # "duty_confirmed" | "duty_dismissed"
     duty_id: Mapped[str | None] = mapped_column(ForeignKey("duties.id"), nullable=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Assignment(Base):
+    """One duty held by one colleague for a date range. CONTRACT: docs/API-CONTRACT.md, "Assignment" (T10).
+
+    The AI proposes the owner; code sets the dates. `rationale` is one plain sentence on why this
+    colleague. It is deliberately NOT called `reason`: that word is banned in data (AGENTS.md rule 5).
+    `mode` records whether the proposal was a replay or live, so a replay is never shown as live.
+    """
+
+    __tablename__ = "assignments"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"))
+    duty_id: Mapped[str] = mapped_column(ForeignKey("duties.id"))
+    cover_person_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    start_date: Mapped[date] = mapped_column(Date)  # inclusive
+    end_date: Mapped[date] = mapped_column(Date)  # inclusive
+    rationale: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(10), default="proposed")  # "proposed" | "approved"
+    mode: Mapped[str] = mapped_column(String(10), default="replay")  # "replay" | "live"
+
+
+class Availability(Base):
+    """A colleague's spare hours per week for one case. CONTRACT: docs/API-CONTRACT.md, "Availability" (T10).
+
+    Recorded by the manager on the colleague's behalf for now. One row per (case, person).
+    """
+
+    __tablename__ = "availability"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"))
+    person_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    spare_hours_per_week: Mapped[float] = mapped_column(Float)
+    given_on: Mapped[date] = mapped_column(Date)
 
