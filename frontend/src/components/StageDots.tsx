@@ -1,6 +1,6 @@
 // FILE:        frontend/src/components/StageDots.tsx
-// PURPOSE:     A small version of the bridge for the case table: three dots on a line, so each row shows
-//              at a glance where its leave stands (Map, Hold or Fit).
+// PURPOSE:     A small version of the bridge for the case table: four dots on a line, so each row shows
+//              at a glance where its leave stands (Map, Cover, Hold or Fit).
 // OWNER:       Tonni (board row T2)
 // DEPENDS ON:  src/stages.ts
 // USED BY:     src/pages/CaseListPage.tsx
@@ -11,7 +11,7 @@
 
 import type { StageInfo } from "../stages";
 
-/** Draw the three stage dots for one case. */
+/** Draw the four stage dots for one case. */
 export function StageDots({ stages }: { stages: readonly StageInfo[] }) {
   const description = stages
     .map((s) => `${s.name}: ${s.state === "done" ? "done" : s.state === "active" ? "now" : "later"}`)

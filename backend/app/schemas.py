@@ -129,6 +129,7 @@ class AssignmentOut(BaseModel):
     case_id: str
     duty_id: str
     cover_person_id: str
+    cover_person_name: str  # display name, so a screen need not call the people list (added with T14)
     start_date: date
     end_date: date
     rationale: str
@@ -142,6 +143,7 @@ class AvailabilityOut(BaseModel):
 
     case_id: str
     person_id: str
+    person_name: str  # display name (added with T14)
     spare_hours_per_week: float
     given_on: date
 

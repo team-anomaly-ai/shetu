@@ -1,13 +1,14 @@
 // FILE:        frontend/src/pages/CasePage.tsx
 // PURPOSE:     The case page: reads one leave case from the real backend (GET /api/cases/{id}) and
-//              shows who is on leave and when, the bridge (Map, Hold, Fit) and, under the Map tab, the
-//              Role Map: the duties with their evidence.
+//              shows who is on leave and when, the bridge (Map, Cover, Hold, Fit), the interview and the
+//              Role Map under the Map tab, and the cover plan and audit log under the Cover tab.
 // OWNER:       Tonni (board row T2)
 // DEPENDS ON:  src/api/client.ts (getCase); src/session.tsx (useSignedInUser); src/stages.ts;
 //              the route in backend/app/routes/cases.py (Maruf, T1)
 // USED BY:     src/App.tsx (route "/cases/:caseId", inside SignedInLayout)
-// STATUS:      REAL. Read-only. The interview and confirm/dismiss come with T6 (Tonni), after the
-//              interview route T5 (Maruf) is merged. The Hold and Fit tabs say they are not built yet.
+// STATUS:      REAL. Map tab: interview, confirm, dismiss and hours (T6). Cover tab: the cover plan,
+//              rules and audit log (T14, on the proposed T10 contract). The Hold and Fit tabs say they
+//              are not built yet.
 // DATA:        Shows synthetic cases only. There is no reason for leave to show, by design
 //              (AGENTS.md rule 5): the page shows dates and duties, never why someone is away.
 // SECURITY:    Who may read a case is decided by the server (backend/app/security.py,
@@ -22,11 +23,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { ApiError, getCase } from "../api/client";
-import type { Case, Stage, User } from "../api/types";
+import { ApiError, getCase, getCover } from "../api/client";
+import type { Case, CoverPlan, Duty, Stage, User } from "../api/types";
+import { AuditPanel } from "../components/AuditPanel";
 import { Bridge } from "../components/Bridge";
+import { CoverPanel } from "../components/CoverPanel";
 import { DutyCard } from "../components/DutyCard";
+import { DutyControls } from "../components/DutyControls";
 import { Icon } from "../components/Icon";
+import { InterviewPanel } from "../components/InterviewPanel";
 import { StatusPanel } from "../components/StatusPanel";
 import { Avatar, Badge, Empty, Panel, PanelHeader } from "../components/ui";
 import { formatDate, inclusiveDays, plural, weeksFor } from "../format";
@@ -70,7 +75,17 @@ export function CasePage() {
   if (load.status === "failed") {
     return <CaseError caseId={caseId} error={load.error} onRetry={() => setAttempt((n) => n + 1)} />;
   }
-  return <CaseView data={load.data} user={user} />;
+  // Read the case again without the loading panel, so the page does not flash after a change
+  // (for example when approving the cover plan moves the stage). A failure keeps what is on screen.
+  const refresh = () => {
+    getCase(caseId)
+      .then((data) => setLoad({ status: "loaded", data }))
+      .catch((caught: unknown) => {
+        if (caught instanceof ApiError && caught.status === 401) sessionExpired();
+      });
+  };
+  const setDuties = (duties: Duty[]) => setLoad({ status: "loaded", data: { ...load.data, duties } });
+  return <CaseView data={load.data} user={user} onRefresh={refresh} onDuties={setDuties} />;
 }
 
 /** The error panels for a case that could not be shown. One per contract error code. */
@@ -132,13 +147,36 @@ function personLabel(id: string, name: string, viewer: User): string {
 }
 
 /** The loaded case: breadcrumb, header, the bridge and the panel for the chosen stage. */
-function CaseView({ data, user }: { data: Case; user: User }) {
+function CaseView({
+  data,
+  user,
+  onRefresh,
+  onDuties,
+}: {
+  data: Case;
+  user: User;
+  onRefresh: () => void;
+  onDuties: (duties: Duty[]) => void;
+}) {
   const stages = stagesFor(data.stage);
   const [picked, setPicked] = useState<Stage | null>(null);
   const selected = picked ?? currentStage(stages).id;
   const days = inclusiveDays(data.leave_start, data.leave_end);
   const isEmployee = user.id === data.employee_id;
-  const notes: Partial<Record<Stage, string>> = { map: data.duties.length === 0 ? "No duties yet" : plural(data.duties.length, "duty", "duties") + " on the Role Map" };
+  const isManager = user.role === "manager" && user.id === data.manager_id;
+  const canReadAudit = isManager || user.role === "hr";
+  // The cover plan is approved once the case has moved on to Hold (or Fit): duties are then locked.
+  const locked = data.stage === "hold" || data.stage === "fit";
+  const confirmedCount = data.duties.filter((d) => d.confirmation === "confirmed").length;
+  const notes: Partial<Record<Stage, string>> = {
+    map: data.duties.length === 0 ? "No duties yet" : plural(data.duties.length, "duty", "duties") + " on the Role Map",
+    cover: confirmedCount === 0 ? "Waits for confirmed duties" : plural(confirmedCount, "duty", "duties") + " to cover",
+  };
+  const [auditKey, setAuditKey] = useState(0);
+  const refreshAll = () => {
+    onRefresh();
+    setAuditKey((n) => n + 1);
+  };
 
   return (
     <article className="stack" data-testid="case-page">
@@ -189,7 +227,9 @@ function CaseView({ data, user }: { data: Case; user: User }) {
 
       <div role="tabpanel" id={`panel-${selected}`} aria-labelledby={`tab-${selected}`}>
         {selected === "map" ? (
-          <RoleMap data={data} isEmployee={isEmployee} />
+          <RoleMap data={data} isEmployee={isEmployee} isManager={isManager} locked={locked} onDuties={onDuties} />
+        ) : selected === "cover" ? (
+          <CoverTab data={data} isManager={isManager} canReadAudit={canReadAudit} auditKey={auditKey} onChanged={refreshAll} />
         ) : (
           <Panel>
             <Empty title={`${selected === "hold" ? "Hold" : "Fit"} is not part of the app yet`} testId="stage-not-built">
@@ -205,7 +245,20 @@ function CaseView({ data, user }: { data: Case; user: User }) {
 }
 
 /** The Role Map panel: counts, a note when suggestions wait, then one row per duty. */
-function RoleMap({ data, isEmployee }: { data: Case; isEmployee: boolean }) {
+function RoleMap({
+  data,
+  isEmployee,
+  isManager,
+  locked,
+  onDuties,
+}: {
+  data: Case;
+  isEmployee: boolean;
+  isManager: boolean;
+  locked: boolean;
+  onDuties: (duties: Duty[]) => void;
+}) {
+  const replaceDuty = (updated: Duty) => onDuties(data.duties.map((d) => (d.id === updated.id ? updated : d)));
   const suggested = data.duties.filter((d) => d.evidence_type === "suggested").length;
   const confirmed = data.duties.filter((d) => d.confirmation === "confirmed").length;
   // Only a duty that is still waiting counts as "needs an answer"; a dismissed suggestion is settled.
@@ -217,6 +270,8 @@ function RoleMap({ data, isEmployee }: { data: Case; isEmployee: boolean }) {
   ];
 
   return (
+    <div className="stack">
+    {isEmployee && !locked && <InterviewPanel caseId={data.id} onReply={onDuties} />}
     <Panel>
       <PanelHeader
         title="Role Map"
@@ -246,11 +301,89 @@ function RoleMap({ data, isEmployee }: { data: Case; isEmployee: boolean }) {
         <ul className="duties">
           {data.duties.map((duty) => (
             <li key={duty.id}>
-              <DutyCard duty={duty} />
+              <DutyCard duty={duty}>
+                <DutyControls
+                  caseId={data.id}
+                  duty={duty}
+                  canDecide={isEmployee}
+                  canSetHours={isEmployee || isManager}
+                  locked={locked}
+                  onUpdated={replaceDuty}
+                />
+              </DutyCard>
             </li>
           ))}
         </ul>
       )}
     </Panel>
+    </div>
+  );
+}
+
+type PlanLoad = { status: "loading" } | { status: "loaded"; plan: CoverPlan } | { status: "failed"; error: ApiError };
+
+/** The Cover tab: reads the plan, draws it, and (for the manager and HR) the audit log below it. */
+function CoverTab({
+  data,
+  isManager,
+  canReadAudit,
+  auditKey,
+  onChanged,
+}: {
+  data: Case;
+  isManager: boolean;
+  canReadAudit: boolean;
+  auditKey: number;
+  onChanged: () => void;
+}) {
+  const { sessionExpired } = useSession();
+  const [load, setLoad] = useState<PlanLoad>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCover(data.id)
+      .then((plan) => {
+        if (!cancelled) setLoad({ status: "loaded", plan });
+      })
+      .catch((caught: unknown) => {
+        if (cancelled) return;
+        const error = caught instanceof ApiError ? caught : new ApiError(0, "unexpected_reply", "The cover plan could not be read.");
+        if (error.status === 401) sessionExpired();
+        else setLoad({ status: "failed", error });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [data.id, attempt, sessionExpired]);
+
+  if (load.status === "loading") return <StatusPanel tone="loading" title="Opening the cover plan…" testId="cover-loading" />;
+  if (load.status === "failed") {
+    return (
+      <StatusPanel
+        tone="error"
+        title="The cover plan could not be opened"
+        testId="cover-error"
+        actions={
+          <button type="button" className="button button-primary" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        }
+      >
+        <p>{load.error.detail}</p>
+      </StatusPanel>
+    );
+  }
+  return (
+    <div className="stack">
+      <CoverPanel
+        data={data}
+        plan={load.plan}
+        isManager={isManager}
+        onPlan={(plan) => setLoad({ status: "loaded", plan })}
+        onChanged={onChanged}
+      />
+      {canReadAudit && <AuditPanel caseId={data.id} duties={data.duties} reloadKey={auditKey} />}
+    </div>
   );
 }

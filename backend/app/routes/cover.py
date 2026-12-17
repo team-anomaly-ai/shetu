@@ -23,6 +23,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.schemas import GatewayError
 from app.cover_stubs import (  # STUB(T12), STUB(T13): swap these imports for the real modules when merged
     Candidate,
     CoverDuty,
@@ -86,8 +87,16 @@ def build_plan(case: Case, db: Session) -> dict:
     a_rows = _plain(assignments, ("duty_id", "cover_person_id", "start_date", "end_date"))
     v_rows = _plain(availability, ("person_id", "spare_hours_per_week"))
 
+    names = _names(db)
+    # Display names ride along on the rows so a screen never needs the people list (which the employee
+    # may not read). They are plain attributes, not columns: nothing is stored twice.
+    for a in assignments:
+        a.cover_person_name = names.get(a.cover_person_id, a.cover_person_id)
+    for v in availability:
+        v.person_name = names.get(v.person_id, v.person_id)
+
     findings = check_coverage(duties, a_rows, case.leave_start, case.leave_end)
-    findings += check_capacity(duties, a_rows, v_rows, case.leave_start, case.leave_end, names=_names(db))
+    findings += check_capacity(duties, a_rows, v_rows, case.leave_start, case.leave_end, names=names)
     return {
         "case_id": case.id,
         "assignments": assignments,
@@ -102,6 +111,26 @@ def build_plan(case: Case, db: Session) -> dict:
 def _not_approved(plan: dict) -> None:
     if plan["approved"]:
         raise ApiError(409, "plan_already_approved", "The cover plan is already approved.")
+
+
+def plan_is_approved(case_id: str, db: Session) -> bool:
+    """True when the case has a plan and every assignment of it is approved."""
+    statuses = db.scalars(select(Assignment.status).where(Assignment.case_id == case_id)).all()
+    return bool(statuses) and all(s == "approved" for s in statuses)
+
+
+def ensure_plan_not_approved(case_id: str, db: Session) -> None:
+    """An approved plan is locked: spare hours, duty hours and confirmations change nothing under it.
+
+    Otherwise the plan would still read `approved` next to findings that now fail. Changes during the
+    leave belong to the Hold stage, which is not built yet.
+    """
+    if plan_is_approved(case_id, db):
+        raise ApiError(
+            409,
+            "plan_already_approved",
+            "The cover plan is already approved, so this cannot change. Changes during the leave come with the Hold stage.",
+        )
 
 
 def _colleague(person_id: str, db: Session) -> User:
@@ -122,7 +151,8 @@ def propose(case_id: str, user: User = Depends(current_user), db: Session = Depe
     """Propose an owner for every confirmed duty. Nothing is approved here.
 
     Replaces any assignments that are not approved yet. Errors: 403 not the manager, 404, 409
-    `nothing_to_cover` (no confirmed duty), 409 `plan_already_approved`, 422 `no_candidates`.
+    `nothing_to_cover` (no confirmed duty), 409 `plan_already_approved`, 422 `no_candidates`, 502 or 503
+    with the gateway's own code when the AI cannot answer.
     """
     case = _case_for_manager(case_id, user, db)
     _not_approved(build_plan(case, db))
@@ -141,9 +171,13 @@ def propose(case_id: str, user: User = Depends(current_user), db: Session = Depe
         raise ApiError(422, "no_candidates", "There is no colleague who could cover.")
 
     refs = {f"D{i}": duty for i, duty in enumerate(confirmed, start=1)}
-    proposal = propose_cover(
-        [CoverDuty(ref=ref, title=d.title, hours_per_week=d.hours_per_week) for ref, d in refs.items()], candidates
-    )
+    try:
+        proposal = propose_cover(
+            [CoverDuty(ref=ref, title=d.title, hours_per_week=d.hours_per_week) for ref, d in refs.items()], candidates
+        )
+    except GatewayError as error:  # the real propose_cover (T12) raises this; the stand-in never does
+        status = 503 if error.code in ("live_not_configured", "bad_mode") else 502
+        raise ApiError(status, error.code, error.detail) from error
 
     for old in db.scalars(select(Assignment).where(Assignment.case_id == case.id)).all():
         db.delete(old)
@@ -171,8 +205,9 @@ def propose(case_id: str, user: User = Depends(current_user), db: Session = Depe
 def record_availability(
     case_id: str, body: AvailabilityRequest, user: User = Depends(current_user), db: Session = Depends(get_db)
 ) -> dict:
-    """The manager records how many spare hours a week a colleague has. Errors: 403, 404, 422."""
+    """The manager records how many spare hours a week a colleague has. Errors: 403, 404, 409 `plan_already_approved`, 422."""
     case = _case_for_manager(case_id, user, db)
+    ensure_plan_not_approved(case.id, db)
     _colleague(body.person_id, db)
     row = db.scalars(
         select(Availability).where(Availability.case_id == case.id, Availability.person_id == body.person_id)
@@ -213,6 +248,8 @@ def change_assignment(
     end = body.end_date or assignment.end_date
     if end < start:
         raise ApiError(422, "invalid_dates", "The end date cannot be before the start date.")
+    if start < case.leave_start or end > case.leave_end:
+        raise ApiError(422, "invalid_dates", "An assignment must stay inside the leave dates.")
     assignment.start_date, assignment.end_date = start, end
     _audit(db, case, user, "assignment_changed", duty_id=assignment.duty_id)
     db.commit()

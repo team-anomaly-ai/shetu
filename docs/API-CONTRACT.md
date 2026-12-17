@@ -41,6 +41,7 @@ One duty held by one colleague for a date range. The AI proposes the owner; **co
 | `id` | string | |
 | `case_id`, `duty_id` | string | the duty must be `confirmed` |
 | `cover_person_id` | string | a user id; never the employee on leave |
+| `cover_person_name` | string | that person's display name (added with T14, so the Cover tab needs no call to the people list) |
 | `start_date`, `end_date` | date | inclusive. A proposal covers the whole leave, so they equal `leave_start` and `leave_end`; a person may shorten them |
 | `rationale` | string | one plain sentence on why this colleague, written by the AI. **Not** a reason for leave. The word `reason` is banned in data (rule 5), so this field is `rationale` |
 | `status` | `"proposed"` \| `"approved"` | only the manager approves |
@@ -49,6 +50,7 @@ One duty held by one colleague for a date range. The AI proposes the owner; **co
 | Field | Type | Notes |
 |---|---|---|
 | `case_id`, `person_id` | string | |
+| `person_name` | string | that person's display name (added with T14) |
 | `spare_hours_per_week` | number | at least 0. Recorded by the manager on the colleague's behalf for now; a colleague answering for themselves comes later |
 | `given_on` | date | set by the server |
 
@@ -92,7 +94,7 @@ Never holds interview text or any reason for leave.
 `{"id", "name", "role", "duties_covered"}`. `duties_covered` is how many duties the person holds in approved plans. It is a count, never a score or a ranking.
 
 ### Error
-`{"code": "<machine_code>", "detail": "<human sentence>"}`. Not signed in returns HTTP 401 (`not_signed_in`), a wrong user id or password 401 (`invalid_credentials`), permission problems 403 (`forbidden`), a missing case 404 (`case_not_found`), a request body of the wrong shape 422 (`invalid_request`), a failed rule 409. A cover approval that fails answers 409 `rules_failed` and adds a `findings` list (the failing Findings) next to `code` and `detail`. Other new codes (2026-12-17): 409 `nothing_to_cover` (no confirmed duty), 409 `plan_already_approved`, 404 `assignment_not_found`.
+`{"code": "<machine_code>", "detail": "<human sentence>"}`. Not signed in returns HTTP 401 (`not_signed_in`), a wrong user id or password 401 (`invalid_credentials`), permission problems 403 (`forbidden`), a missing case 404 (`case_not_found`), a request body of the wrong shape 422 (`invalid_request`), a failed rule 409. A cover approval that fails answers 409 `rules_failed` and adds a `findings` list (the failing Findings) next to `code` and `detail`. Other new codes (2026-12-17): 409 `nothing_to_cover` (no confirmed duty), 409 `plan_already_approved` (also for changing spare hours, a duty's hours or a duty's confirmation once the plan is approved), 404 `assignment_not_found`, 422 `unknown_person` (not a colleague), 422 `invalid_dates` (end before start, or outside the leave), 422 `no_candidates` (no colleague exists), and from `propose_cover` the gateway's own code as 502, or 503 for `live_not_configured` and `bad_mode`.
 
 ## 2. Routes (T1 and T5)
 
@@ -142,6 +144,14 @@ def counts_as_fact(duty: Duty) -> bool:
 ```
 
 Proposed 2026-12-17 (T10). Plain dicts with the field names above, like `counts_as_fact`. No database or HTTP imports.
+
+**Exactly what the dicts hold** (added 2026-12-17 after Nazha's review of #43; the routes build them, so the rules never see a database row):
+- a duty is `{"id", "title", "confirmation", "hours_per_week"}` (`hours_per_week` is a number or `None`);
+- an assignment is `{"duty_id", "cover_person_id", "start_date", "end_date"}` (dates are `date`, inclusive);
+- an availability row is `{"person_id", "spare_hours_per_week"}`;
+- a Finding comes back as `{"rule", "ok", "message", "duty_id", "person_id", "first_uncovered_date", "week_start"}`, with `None` for the keys that do not apply.
+
+`check_capacity` must also return a failing R4 Finding for an assignment whose duty is not `confirmed` any more, and must not count that duty's hours.
 
 ```python
 # backend/app/rules/cover.py   (owner: Nazha)  used by: cover routes (Maruf), tests (Nazha)
