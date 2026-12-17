@@ -19,6 +19,9 @@ If the team cannot reach all three, say which one was missing and why.
 - Ask about the past, not about our idea. Do not describe Shetu until the end, and only if they ask.
 - Never ask why someone was on leave. If they offer, do not write it down.
 - Write what they did and said, in their words.
+- **This repository is public, so everyone on the internet can read the notes.** Write the person's role only ("a manager at a mid-sized company"), never a name, an employer, a team, a city, a phone number or anything else that could point to them. Change or leave out any detail that would let someone guess who it is. Ask the person's permission before using a quote, and read the note back to them if they want.
+- Never write down why anyone was on leave, whether they offered it or not. If it came up, leave it out.
+- Do not record audio or video, and do not commit a recording or a transcript. Notes only.
 
 ## Questions
 

@@ -35,5 +35,5 @@ Then the project update: each member shows their own part running (see `docs/UPD
 
 - Every claim on a slide comes from a file in this folder or from something a person really said. No invented quotes, no invented numbers.
 - Say "hypothesis" where we have not tested something with a user.
-- Interviews: report what was said, not why anyone was on leave. Names stay out unless the person agreed.
+- Interviews: report what was said, not why anyone was on leave. No names, no employer and nothing that could identify the person, on the slides or in the notes (this repository and the slides may be seen by anyone).
 - Screens are the real app or your own drawings. Say which.

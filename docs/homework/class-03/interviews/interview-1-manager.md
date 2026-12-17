@@ -1,6 +1,6 @@
 # Interview 1: a manager or head who covered for someone
 
-Assigned to: Tonni. Questions: see `../2-user-interviews.md`. Status: **not done**. Fill in the real notes below after the conversation. Never ask why someone was on leave, and never write it down.
+Assigned to: Tonni. Questions: see `../2-user-interviews.md`. Status: **not done**. Fill in the real notes below after the conversation. Never ask why someone was on leave, and never write it down. **This repository is public:** role only, no name, no employer, no detail that could identify the person, and ask permission before using a quote.
 
 | | |
 |---|---|
