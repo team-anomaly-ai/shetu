@@ -41,7 +41,7 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 
 ## Next up
 
-1. **Update 2 plan** (`docs/UPDATE-2-PLAN.md`, merged in #41): the stages are Map, Cover, Hold, Fit (decision 35, proposed). T12 `propose_cover` (Mahadi), T13 rules R3, R4, R9 and the cover Selenium flow (Nazha), T14 frontend: T6 first, then the overview, Cover tab and audit (Tonni), T11 routes (Maruf, in review). Class 03 homework: `docs/homework/class-03/README.md`. Record settled product decisions in `docs/DECISIONS.md`.
+1. **Update 2 plan** (`docs/UPDATE-2-PLAN.md`, merged in #41): the stages are Map, Cover, Hold, Fit (decision 35, proposed). T12 `propose_cover` (Mahadi), T13 rules R3, R4, R9 and the cover Selenium flow (Nazha), T14 frontend: T6 first, then the overview, Cover tab and audit (Tonni), T11 routes (Maruf, merged in #43; review fixes in the next pull request). Class 03 homework: `docs/homework/class-03/README.md`. Record settled product decisions in `docs/DECISIONS.md`.
 2. Get the FastAPI, React/Vite and SQLite foundation running, including sign-in, CI and the AI gateway with replay. Then connect interview, evidence, confirmation, and dated cover approval as one flow.
 3. Write the first six synthetic cases in parallel. Compare live model candidates on those cases and prepare a labeled replay for the checkpoint. Attempt the HOLD change-parsing spike once the MAP path is working.
 4. Stretch, in order: hourglass chart, then voice input (first stretch feature, after HOLD works).
