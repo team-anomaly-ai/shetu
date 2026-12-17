@@ -41,6 +41,7 @@ One duty held by one colleague for a date range. The AI proposes the owner; **co
 | `id` | string | |
 | `case_id`, `duty_id` | string | the duty must be `confirmed` |
 | `cover_person_id` | string | a user id; never the employee on leave |
+| `cover_person_name` | string | that person's display name (added with T14, so the Cover tab needs no call to the people list) |
 | `start_date`, `end_date` | date | inclusive. A proposal covers the whole leave, so they equal `leave_start` and `leave_end`; a person may shorten them |
 | `rationale` | string | one plain sentence on why this colleague, written by the AI. **Not** a reason for leave. The word `reason` is banned in data (rule 5), so this field is `rationale` |
 | `status` | `"proposed"` \| `"approved"` | only the manager approves |
@@ -49,6 +50,7 @@ One duty held by one colleague for a date range. The AI proposes the owner; **co
 | Field | Type | Notes |
 |---|---|---|
 | `case_id`, `person_id` | string | |
+| `person_name` | string | that person's display name (added with T14) |
 | `spare_hours_per_week` | number | at least 0. Recorded by the manager on the colleague's behalf for now; a colleague answering for themselves comes later |
 | `given_on` | date | set by the server |
 

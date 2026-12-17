@@ -1131,7 +1131,7 @@ a {
 
 .bridge-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--stages, 4), 1fr);
   gap: 6px;
   margin-top: 12px;
 }
@@ -1623,4 +1623,222 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- interview, duty controls, cover plan, audit (T6 and T14) ---------- */
+
+.button-small {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.field textarea,
+.field select,
+.cover-table select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field textarea:focus,
+.cover-table select:focus {
+  border-color: var(--crimson);
+}
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-inline input {
+  width: 104px;
+}
+
+.turns {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 20px;
+  list-style: none;
+}
+
+.turn {
+  display: grid;
+  gap: 2px;
+  max-width: 62ch;
+}
+
+.turn-employee {
+  padding-left: 12px;
+  border-left: 3px solid var(--rose);
+}
+
+.turn-who {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.turn-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.interview-form {
+  display: grid;
+  gap: 10px;
+  padding: 0 20px 18px;
+}
+
+.interview-actions,
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cover-actions {
+  padding: 12px 20px 16px;
+}
+
+.interview-note,
+.cover-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.cover-note {
+  padding: 0 20px 16px;
+}
+
+.duty-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 6px;
+}
+
+.duty-decision,
+.duty-hours-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.duty-locked {
+  margin: 0;
+  font-size: 12px;
+}
+
+.banner-leaf {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+
+.cover-table td,
+.cover-table th {
+  vertical-align: top;
+}
+
+.findings {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.finding svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.finding-ok svg {
+  color: var(--leaf);
+}
+
+.finding-fail {
+  background: rgba(251, 230, 234, 0.5);
+}
+
+.finding-fail svg {
+  color: var(--crimson);
+}
+
+.finding-message,
+.finding-rule {
+  margin: 0;
+}
+
+.finding-message {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.finding-rule {
+  font-size: 12px;
+}
+
+.spare-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spare-list > li {
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.spare-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.audit-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.audit-item {
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.audit-line,
+.audit-time {
+  margin: 0;
+  font-size: 13px;
+}
+
+.audit-time {
+  font-size: 12px;
 }

@@ -28,8 +28,8 @@ export interface LoginRequest {
   password: string;
 }
 
-/** CONTRACT: Case.stage. Only "map" is used before the progress presentation. */
-export type Stage = "map" | "hold" | "fit";
+/** CONTRACT: Case.stage. "cover" was added in the T10 contract (decision 35, proposed). */
+export type Stage = "map" | "cover" | "hold" | "fit";
 
 /**
  * CONTRACT: Duty.evidence_type. Why a duty is on the Role Map:
@@ -89,4 +89,90 @@ export interface Case extends CaseSummary {
 export interface ErrorBody {
   code: string;
   detail: string;
+}
+
+// ---- The cover plan (T10 contract, decision 35: proposed, not yet agreed by the whole team) -------
+
+/** CONTRACT: Assignment. One duty held by one colleague for a date range; `rationale` is one plain sentence. */
+export interface Assignment {
+  id: string;
+  case_id: string;
+  duty_id: string;
+  cover_person_id: string;
+  /** The colleague's display name, so the Cover tab needs no call to the people list. */
+  cover_person_name: string;
+  /** ISO date, inclusive. Set by code, never by the AI. */
+  start_date: string;
+  end_date: string;
+  rationale: string;
+  status: "proposed" | "approved";
+}
+
+/** CONTRACT: Availability. How many hours a week a colleague can spare, as the manager recorded it. */
+export interface Availability {
+  case_id: string;
+  person_id: string;
+  person_name: string;
+  spare_hours_per_week: number;
+  given_on: string;
+}
+
+/** CONTRACT: Finding. The result of one rule check (R3 coverage, R4 weekly capacity, R9 only the manager approves). */
+export interface Finding {
+  rule: "R3" | "R4" | "R9";
+  ok: boolean;
+  message: string;
+  duty_id: string | null;
+  person_id: string | null;
+  first_uncovered_date: string | null;
+  week_start: string | null;
+}
+
+/** CONTRACT: Cover plan. `findings` are recomputed by the server on every read. */
+export interface CoverPlan {
+  case_id: string;
+  assignments: Assignment[];
+  availability: Availability[];
+  findings: Finding[];
+  can_approve: boolean;
+  approved: boolean;
+  /** null before the first proposal. "replay" means a recorded or stand-in answer, never live. */
+  mode: "replay" | "live" | null;
+}
+
+/** CONTRACT: Audit event. Never holds interview text or any reason for leave. */
+export interface AuditEvent {
+  id: string;
+  case_id: string;
+  actor_id: string;
+  actor_name: string;
+  action: string;
+  duty_id: string | null;
+  /** ISO date and time. */
+  at: string;
+}
+
+/** CONTRACT: Person. `duties_covered` is a count of duties held in approved plans, never a score. */
+export interface Person {
+  id: string;
+  name: string;
+  role: Role;
+  duties_covered: number;
+}
+
+/** CONTRACT: one turn of the interview. Only "employee" turns can be quoted as evidence (rule R1). */
+export interface Turn {
+  role: "assistant" | "employee";
+  text: string;
+}
+
+/** CONTRACT: "Answer the interview" response. */
+export interface InterviewReply {
+  mode: "replay" | "live";
+  next_question: string;
+  /** The whole Role Map as it stands. */
+  duties: Duty[];
+  /** Titles of "said" duties whose quote failed rule R1 and are now shown as questions. */
+  downgraded: string[];
+  fact_count: number;
 }

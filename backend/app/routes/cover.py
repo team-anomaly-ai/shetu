@@ -87,8 +87,16 @@ def build_plan(case: Case, db: Session) -> dict:
     a_rows = _plain(assignments, ("duty_id", "cover_person_id", "start_date", "end_date"))
     v_rows = _plain(availability, ("person_id", "spare_hours_per_week"))
 
+    names = _names(db)
+    # Display names ride along on the rows so a screen never needs the people list (which the employee
+    # may not read). They are plain attributes, not columns: nothing is stored twice.
+    for a in assignments:
+        a.cover_person_name = names.get(a.cover_person_id, a.cover_person_id)
+    for v in availability:
+        v.person_name = names.get(v.person_id, v.person_id)
+
     findings = check_coverage(duties, a_rows, case.leave_start, case.leave_end)
-    findings += check_capacity(duties, a_rows, v_rows, case.leave_start, case.leave_end, names=_names(db))
+    findings += check_capacity(duties, a_rows, v_rows, case.leave_start, case.leave_end, names=names)
     return {
         "case_id": case.id,
         "assignments": assignments,

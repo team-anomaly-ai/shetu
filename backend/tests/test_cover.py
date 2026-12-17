@@ -55,6 +55,8 @@ def test_proposal_covers_every_confirmed_duty_for_the_whole_leave_and_approves_n
         assert (a["start_date"], a["end_date"]) == ("2027-01-10", "2027-06-30")  # dates are set by code
         assert a["status"] == "proposed" and a["rationale"]
     assert plan["can_approve"] is True
+    assert all(a["cover_person_name"] for a in plan["assignments"])  # names ride along (T14)
+    assert all(v["person_name"] for v in plan["availability"])
     assert {f["rule"] for f in plan["findings"]} == {"R3", "R4"}
     assert client.get(CASE).json()["stage"] == "cover"
 

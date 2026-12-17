@@ -25,7 +25,7 @@ Rules for everyone:
 | 1. Tear down one app we use every day | [1-teardown-github-pull-request.md](1-teardown-github-pull-request.md) | Draft. Nazha checks it against the live screen and adds screenshots |
 | 2. Talk to three potential users | [2-user-interviews.md](2-user-interviews.md) | **Not done.** Questions and note sheets are ready. Tonni, Mahadi and Nazha each do one |
 | 3. Fill in the product canvas | [3-product-canvas.md](3-product-canvas.md) | Draft. Every box is a hypothesis until the interviews are done |
-| 4. Sketch modules and main screens | [4-modules-and-screens.md](4-modules-and-screens.md) | Draft. Tonni adds the drawings. The tab structure (three or four) is a proposal |
+| 4. Sketch modules and main screens | [4-modules-and-screens.md](4-modules-and-screens.md) | Draft, with screenshots of the real app (17 December). Tonni can add her own drawings. Four tabs: Map, Cover, Hold, Fit (decision 35, proposed) |
 | 5. Decide on payments, then push to GitHub | [5-payments.md](5-payments.md) | Decided: no payments in the lab build |
 | Presentation, Sunday 20 December | [6-presentation.md](6-presentation.md) | Plan written. Maruf builds the deck on Saturday from the merged files |
 

@@ -1,6 +1,6 @@
 // FILE:        frontend/src/components/Bridge.tsx
-// PURPOSE:     The signature picture of the case page: an arch over a deck with three piers (Map, Hold,
-//              Fit). The crimson arch is drawn from the start to the current pier, and the three labels
+// PURPOSE:     The signature picture of the case page: an arch over a deck with four piers (Map, Cover,
+//              Hold, Fit). The crimson arch is drawn from the start to the current pier, and the four labels
 //              under it are a real set of tabs that choose which stage's content is shown.
 // OWNER:       Tonni (board row T2)
 // DEPENDS ON:  src/stages.ts, src/components/Icon.tsx, src/styles.css ("bridge")
@@ -8,26 +8,31 @@
 // STATUS:      REAL. Only the Map stage has content; Hold and Fit tabs say they are not built yet.
 // DATA:        Shows stage names and short notes the caller passes in. No personal data.
 // AI NOTE:     Design and geometry follow the Congress build's bridge (shetu-congress, apps/web
-//              components/leave/bridge.tsx), reduced from four piers to our three stages. The piers sit
-//              at the centres of three equal columns, so the HTML tabs under the drawing line up with
+//              components/leave/bridge.tsx), with the same four piers (decision 35). The piers sit
+//              at the centres of four equal columns, so the HTML tabs under the drawing line up with
 //              them at every width. The tabs follow the WAI-ARIA tabs pattern: arrow keys move
 //              between them, and only the selected one is in the tab order. Below 640px the drawing
 //              hides and only the tabs remain.
 
 import { useRef } from "react";
-import type { KeyboardEvent } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
 
 import type { Stage } from "../api/types";
 import type { StageInfo } from "../stages";
 import { currentStage } from "../stages";
 import { Icon } from "./Icon";
 
-// Geometry in a 1000-wide drawing. Three equal columns: piers at 1/6, 3/6 and 5/6 of the width.
+// Geometry in a 1000-wide drawing. N equal columns: the piers sit at the centre of each column, so
+// the tabs under the drawing line up with them. `pierX(i, n)` is that centre.
 const W = 1000;
 const DECK_Y = 118;
 const ARCH = { x0: 46, x1: 954, peak: -44 };
-const PIERS = [W / 6, W / 2, (5 * W) / 6];
 const HANGERS = Array.from({ length: 23 }, (_, i) => 96 + i * 36.5);
+
+/** The x of pier `index` out of `count` equal columns. */
+function pierX(index: number, count: number): number {
+  return ((2 * index + 1) * W) / (2 * count);
+}
 
 /** Height of the arch (a quadratic curve) at x, so each hanger meets the arch exactly. */
 function archY(x: number): number {
@@ -39,7 +44,7 @@ const ARCH_PATH = `M${ARCH.x0} ${DECK_Y} Q${W / 2} ${ARCH.peak} ${ARCH.x1} ${DEC
 
 /**
  * Draw the bridge and its stage tabs.
- * `stages` are the three piers; `selected` is the tab whose panel is open; `onSelect` is called when
+ * `stages` are the four piers; `selected` is the tab whose panel is open; `onSelect` is called when
  * a tab is clicked or reached with the arrow keys; `notes` optionally replaces a tab's small line
  * (for example "2 duties on the Role Map"). A tab's panel must have the id `panel-<stage>`.
  */
@@ -56,7 +61,8 @@ export function Bridge({
 }) {
   const now = stages.indexOf(currentStage(stages));
   // The arch is "drawn" from its start to the current pier.
-  const progressX = PIERS[now] ?? ARCH.x0;
+  const piers = stages.map((_, index) => pierX(index, stages.length));
+  const progressX = piers[now] ?? ARCH.x0;
   const progress = (progressX - ARCH.x0) / (ARCH.x1 - ARCH.x0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -71,7 +77,7 @@ export function Bridge({
   }
 
   return (
-    <div className="bridge" data-testid="bridge">
+    <div className="bridge" data-testid="bridge" style={{ "--stages": stages.length } as CSSProperties}>
       <svg viewBox={`0 0 ${W} 132`} className="bridge-art" aria-hidden="true" focusable="false">
         {HANGERS.map((x) => (
           <line
@@ -97,7 +103,7 @@ export function Bridge({
         />
         <line x1={20} x2={980} y1={DECK_Y} y2={DECK_Y} className="bridge-deck" strokeWidth={6} strokeLinecap="round" />
         {stages.map((stage, index) => (
-          <circle key={stage.id} cx={PIERS[index]} cy={DECK_Y} r={11} className={`bridge-pier is-${stage.state}`} strokeWidth={4} />
+          <circle key={stage.id} cx={piers[index]} cy={DECK_Y} r={11} className={`bridge-pier is-${stage.state}`} strokeWidth={4} />
         ))}
       </svg>
 

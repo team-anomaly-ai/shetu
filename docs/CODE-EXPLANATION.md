@@ -315,3 +315,23 @@ An automated browser test suite in `e2e/` (`conftest.py` and `test_user_flows.py
 - *Why is the field called `rationale`?* The word `reason` is banned in our data so that nothing can ever hold a reason for leave.
 - *Why can HR not approve?* In this version only the manager of the case does (rule R9). HR reads and audits.
 - *What happens if a duty is dismissed or its hours change after the plan is approved?* Those changes are refused with 409 `plan_already_approved`, so an approved plan can never sit next to a failing rule. Changes during the leave belong to the Hold stage. If a duty is dismissed before approval, rule R4 fails for its assignment and says "propose cover again".
+
+## The interview, Cover and audit screens (board rows T6 and T14; written by Maruf for Tonni)
+
+**What it is.** The case page now has four tabs, one for each stage: Map, Cover, Hold, Fit (decision 35, proposed). Map shows the interview and the Role Map; Cover shows the cover plan, the rules and the audit log; Hold and Fit still say they are not built. The code is in `frontend/src/components/` (`InterviewPanel`, `DutyControls`, `CoverPanel`, `AuditPanel`) and `frontend/src/pages/CasePage.tsx`. The API calls are in `frontend/src/api/client.ts` and the shapes in `types.ts`, written from the contract.
+
+**How it works.**
+- The **interview** keeps the conversation in the browser and sends all of it each time (the server does not store it). The reply updates the Role Map. The panel says "Recorded reply (replay)", because no live model is connected, and a button fills in the one recorded example answer so a demo works.
+- **Confirm, dismiss and hours** call `PATCH .../duties/{id}`. An empty hours box means unknown, never 0. After the cover plan is approved the server answers 409 and the controls are disabled.
+- The **Cover tab** reads `GET .../cover`. The manager can propose, change who holds a duty, record spare hours and approve. Every rule result is shown, passing or blocked, with its rule code; the Approve button follows `can_approve` from the server and stays off until every rule passes. A stale screen cannot approve: the server re-runs the rules.
+- The **audit log** reads `GET .../audit` (the manager of the case and HR only) and shows who did what and when.
+- The **bridge** draws one pier per stage, so it now has four. The tabs under it still line up with the piers.
+
+**Which parts are AI, which are code.** The AI only proposes duties from the employee's words and picks a colleague for each duty. The screen never lets it confirm, set a date or set an hour. Everything that is a decision (confirm, approve, hours) is a button a person presses.
+
+**What is not real yet.** The AI replies are recordings. The cover proposal and the rules R3, R4, R9 are stand-ins in the backend until Mahadi's and Nazha's parts are merged; the screens label this ("Stand-in proposal (replay)"). The overview and the People page are not built.
+
+**Questions an instructor might ask.**
+- *Why does the Approve button sometimes stay off?* The server says `can_approve: false` while any rule fails, and each failing rule names the person or duty and the week or day.
+- *Why does the page show "Recorded reply"?* A replay is never shown as live. No live model is connected yet.
+- *Why are the confirm buttons disabled after approval?* An approved plan is locked, so nothing changes under it. Changes during the leave belong to the Hold stage.

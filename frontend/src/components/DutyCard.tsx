@@ -5,13 +5,16 @@
 // OWNER:       Tonni (board row T2)
 // DEPENDS ON:  src/api/types.ts (Duty); src/components/ui.tsx (Badge); src/components/Icon.tsx
 // USED BY:     src/pages/CasePage.tsx
-// STATUS:      REAL. Read-only. The confirm and dismiss buttons come with T6, after the T5 route.
+// STATUS:      REAL. The card is read-only; the confirm, dismiss and hours controls (T6) are passed in as
+//              `children` (src/components/DutyControls.tsx).
 // DATA:        Shows duty text from the API. A "said" quote is the employee's own words (synthetic).
 // CONTRACT:    docs/API-CONTRACT.md section 1, "Duty": evidence_type and confirmation are separate
 //              fields and are shown separately; hours_per_week null means unknown, never 0.
 // AI NOTE:     Badge colours follow the Congress build: said = leaf, documented = gold, suggested =
 //              crimson. Confirmation is a second badge. Never show a "suggested" duty as a fact, and
 //              keep the Selenium hooks (data-testid "duty-<id>", data-evidence) that e2e/ (Nazha) uses.
+
+import type { ReactNode } from "react";
 
 import type { Confirmation, Duty, EvidenceType } from "../api/types";
 import { Icon } from "./Icon";
@@ -72,8 +75,8 @@ function EvidenceDetail({ duty }: { duty: Duty }) {
   }
 }
 
-/** One duty row. `duty` comes straight from GET /api/cases/{id}. */
-export function DutyCard({ duty }: { duty: Duty }) {
+/** One duty row. `duty` comes straight from GET /api/cases/{id}. `children` is the controls row (DutyControls). */
+export function DutyCard({ duty, children }: { duty: Duty; children?: ReactNode }) {
   const confirmation = CONFIRMATION[duty.confirmation];
   const hours = duty.hours_per_week === null ? "Hours unknown" : `${duty.hours_per_week} h/wk`;
 
@@ -86,6 +89,7 @@ export function DutyCard({ duty }: { duty: Duty }) {
         <span className="duty-hours">{hours}</span>
       </div>
       <EvidenceDetail duty={duty} />
+      {children}
     </div>
   );
 }
