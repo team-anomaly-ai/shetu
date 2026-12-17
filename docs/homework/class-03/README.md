@@ -27,7 +27,7 @@ Rules for everyone:
 | 3. Fill in the product canvas | [3-product-canvas.md](3-product-canvas.md) | Draft. Every box is a hypothesis until the interviews are done |
 | 4. Sketch modules and main screens | [4-modules-and-screens.md](4-modules-and-screens.md) | Draft, with screenshots of the real app (17 December). Tonni can add her own drawings. Four tabs: Map, Cover, Hold, Fit (decision 35, proposed) |
 | 5. Decide on payments, then push to GitHub | [5-payments.md](5-payments.md) | Decided: no payments in the lab build |
-| Presentation, Sunday 20 December | [6-presentation.md](6-presentation.md) | Plan written. Maruf builds the deck on Saturday from the merged files |
+| Presentation, Sunday 20 December | [6-presentation.md](6-presentation.md) | Plan written, and a first draft deck is in `presentation/`. The interview slides are placeholders until the interviews are done |
 
 ## Order
 
