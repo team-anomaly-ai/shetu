@@ -55,6 +55,11 @@ Target: the 10 to 15% progress presentation on **Thursday 26 November 2026**. ID
 | T7 | First three synthetic cases with answer keys | Nazha | Done (merged, PR #24) | nothing | `eval/cases/` (English, Banglish, Bangla) + `eval/loader.py` & tests | branch `feature/t7-synthetic-cases` |
 | T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | In review | T3, T7 | Replay replies for the English, Banglish and Bangla cases in `eval/cases/`; the default replay adapter reads every file in `backend/app/ai/fixtures/replay/` | Issue #30, branch `feature/30-replay-cases` |
 | T9 | Selenium end-to-end browser test suite for sign-in, Role Map view, 403 enforcement, and sign-out | Nazha | In review (branch `feature/selenium-e2e`; 5 browser tests pass) | T1, T2 | `e2e/conftest.py` & `e2e/test_user_flows.py` (`python -m pytest e2e -v`) | branch `feature/selenium-e2e` |
+| T10 | Decision 35 and the contract for the cover plan: assignments and availability shapes, the cover routes, the `cover` stage | Maruf | Proposed (`docs/UPDATE-2-PLAN.md`), not started | the three decisions in the plan | The Assignment, Availability, Finding and Cover plan shapes in `docs/API-CONTRACT.md` | |
+| T11 | Cover, availability, audit and people routes, seed data and tests | Maruf | Proposed, not started | T10; T12 and T13 (stub until merged) | `GET/PUT/PATCH/POST` cover routes, `GET .../audit`, `GET /api/people` | |
+| T12 | `propose_cover` gateway task: schema, prompt, replay replies for the three synthetic cases, tests | Mahadi | Proposed, not started | T10 (Assignment shape) | `propose_cover(...)` in `backend/app/ai/` | |
+| T13 | Rules R3 (coverage by date), R4 (weekly capacity), R9 (only the manager approves) with tests; then a Selenium cover flow | Nazha | Proposed, not started | T10 (Assignment and Availability shapes) | `backend/app/rules/` functions for R3, R4, R9; `e2e/` cover flow | |
+| T14 | Frontend: T6 first, then the overview, the Cover tab and the audit log, ported from the Congress screens | Tonni | Proposed, not started | T5 (merged); T11 for the Cover tab | The Map, overview, Cover and audit screens | |
 
 When a row needs more than the Thursday scope, add it below with the next free ID.
 
@@ -114,6 +119,7 @@ Append only; newest at the bottom. One line each: date, who to who, what is now 
 | 2026-11-28 | Nazha | Maruf, Mahadi | Hardened R1 (`check_quote` in `backend/app/rules/evidence.py`) with `.casefold()` and `MIN_QUOTE_WORDS = 3` plus two unit tests in `backend/tests/test_evidence.py` (82 tests pass). |
 | 2026-11-30 | Mahadi | Maruf, Nazha | T8 is in review (Issue #30). In replay mode the gateway now answers all three cases in `eval/cases/` as well as the Banglish demo sentence. The recorded quotes pass Nazha's R1 with the 3-word minimum. The replies are written from the answer keys, so they test the plumbing, not model accuracy. If a case in `eval/` changes, its entry in `synthetic_cases.json` must change too. Local setup was refreshed after PR #32 (Maruf's request). |
 | 2026-12-17 | Maruf | Tonni, Mahadi, Nazha | Class 03 homework is split four ways in `docs/homework/class-03/README.md`. Each of you has a row in "Requests waiting for a person". Work on your own branch and pull request so no two people edit the same file. |
+| 2026-12-17 | Maruf | Tonni, Mahadi, Nazha | T10: the cover section of `docs/API-CONTRACT.md` is **proposed** (not agreed): stage `cover`, Assignment, Availability, Finding, Cover plan, Audit event, Person, the cover, audit and people routes, `propose_cover` (Mahadi, T12) and `check_coverage`, `check_capacity`, `may_approve` (Nazha, T13). Please read it and comment on the pull request. Tonni: a fourth pier `cover` in `types.ts` and `stages.ts`. Mahadi: `rationale`, not `reason`, because the data guard bans `reason`. |
 
 ## Known conflicts and open questions
 
