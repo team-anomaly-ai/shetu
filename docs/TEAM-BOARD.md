@@ -124,6 +124,7 @@ Append only; newest at the bottom. One line each: date, who to who, what is now 
 | 2026-12-17 | Nazha | Maruf | Class 03 Item 1 (GitHub PR teardown) updated from live `tonni19/shetu` screenshots with Lens 5 states and two embedded screenshots (`pr-42-overview.png`, `pr-35-timeline.png`), ready for review (Slide 2). Interview 3 (HR) still pending for Friday 18 Dec. |
 | 2026-12-17 | Nazha | Maruf | Flag: `docs/PROJECT-STATE.md` still ends at PR #41 and calls T11 "in review", even though PRs #43 and #44 are already merged on `origin/main` (`d089922`). Left your rows untouched per `AGENTS.md`. |
 | 2026-12-17 | Maruf | Tonni, Mahadi, Nazha | **The Class 03 homework is not about Shetu.** It is about the GitHub pull request page and lives in its own private repository, `SpicyFalcon619/cse3422-lab03-homework` (see its README for who does what). The Shetu-framed copy in `docs/homework/` is removed in this pull request, and the three Class 03 rows in "Requests waiting for a person" are gone. Mahadi: do not merge #50, your part is in the new repository. The Shetu project update on Sunday is a separate task.
+| 2026-12-17 | Maruf | Tonni, Mahadi, Nazha | The homework repository moved into the team organization: it is now `team-anomaly-ai/cse3422-lab03-homework` (private). If your clone points at `SpicyFalcon619/...`, run `git remote set-url origin https://github.com/team-anomaly-ai/cse3422-lab03-homework.git`. The old address redirects, so nothing is lost.
 
 ## Known conflicts and open questions
 
