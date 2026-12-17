@@ -2,6 +2,10 @@
 
 You are an AI coding assistant helping one member of **Team Anomaly** on **Shetu**, a university Software Engineering Lab project (CSE 3422, UIU). Several people work on this repository, each with their own AI assistant. You know nothing about earlier sessions, so everything you need is written in this repository. Read before you write.
 
+## The Class 03 homework is NOT in this repository
+
+The CSE 3422 Lab 03 homework ("from software to a product people love") is about a separate app people use every day, the GitHub pull request page. It is **not about Shetu** and it does not belong in this repository. It lives in its own private repository, `SpicyFalcon619/cse3422-lab03-homework` (clone it into its own folder; its `AGENTS.md` explains what to do). If a member asks you for homework work (the teardown, interviews, product canvas, screens or payments), tell them to open that repository, and do not write homework files here. Shetu's project update for Sunday 20 December is a separate task and stays here.
+
 ## Before you do anything
 
 1. Run `git fetch` and check whether your local `main` is behind `origin/main`. **Never work from a stale copy.**
