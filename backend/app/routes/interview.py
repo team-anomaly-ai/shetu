@@ -29,6 +29,7 @@ from app.ai.schemas import DraftDuty, GatewayError, JdLine
 from app.db import get_db
 from app.errors import ApiError
 from app.models import AuditEvent, Case, Duty, JobDescriptionLine, User
+from app.routes.cover import ensure_plan_not_approved
 from app.rules.evidence import check_quote, counts_as_fact
 from app.schemas import DecisionRequest, DutyOut, InterviewReplyOut, InterviewRequest
 from app.security import current_user
@@ -159,7 +160,8 @@ def decide_duty(
     allowed; each change is audited (`duty_confirmed`, `duty_dismissed`, `duty_hours_set`).
     SECURITY: a decision is the employee's alone. Hours may be set by the employee or the manager of
     the case, never by the AI.
-    Errors: 401 signed out, 403 not allowed, 404 unknown case or duty, 422 a bad body.
+    Errors: 401 signed out, 403 not allowed, 404 unknown case or duty, 409 `plan_already_approved` once the
+    cover plan is approved, 422 a bad body.
     """
     case = db.get(Case, case_id)
     if case is None:
@@ -173,6 +175,7 @@ def decide_duty(
     duty = db.get(Duty, duty_id)
     if duty is None or duty.case_id != case.id:
         raise ApiError(404, "duty_not_found", f"There is no duty {duty_id} in case {case_id}.")
+    ensure_plan_not_approved(case.id, db)  # an approved cover plan is locked
 
     now = datetime.now(timezone.utc)
     if body.decision is not None:

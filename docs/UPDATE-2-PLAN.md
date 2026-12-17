@@ -8,7 +8,7 @@ A demo that runs from sign-in to an approved cover plan, on synthetic data:
 
 1. Sign in as the manager. The **overview** shows what needs attention.
 2. Sign in as the employee. In the **Map** tab, answer the interview, see the Role Map with evidence, confirm or remove duties.
-3. Sign in as the manager. In the **Cover** tab, propose cover, see the reason for each duty, the load bars and the rules list. Leave one day uncovered: approval stays disabled and says which duty and date. Fix it and approve.
+3. Sign in as the manager. In the **Cover** tab, propose cover, see why each duty went to that colleague, the load bars and the rules list. Leave one day uncovered: approval stays disabled and says which duty and date. Fix it and approve.
 4. The **audit log** shows every step with who and when.
 
 Not in this update (shown honestly as "next"): the Hold tab, the Fit tab, rules R5 to R8, and the return explanation. People and the leave calendar are extras if time allows.
@@ -41,7 +41,7 @@ All dates are ISO text, both ends inclusive.
 
 | Shape | Fields |
 |---|---|
-| Assignment | `id`, `case_id`, `duty_id`, `cover_person_id`, `start_date`, `end_date`, `reason` (plain words, from the AI), `status` (`proposed` or `approved`) |
+| Assignment | `id`, `case_id`, `duty_id`, `cover_person_id`, `start_date`, `end_date`, `rationale` (plain words, from the AI), `status` (`proposed` or `approved`) |
 | Availability | `case_id`, `person_id`, `spare_hours_per_week`, `given_on` |
 | Finding | `rule` (`R3`, `R4`, `R9`), `ok`, `message`, `duty_id` and `first_uncovered_date` when relevant |
 | Cover plan | `assignments`, `availability`, `findings`, `can_approve` |
