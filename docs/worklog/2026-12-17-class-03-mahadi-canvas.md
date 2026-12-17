@@ -10,6 +10,8 @@ Rewrote boxes 5 (features) and 6 (where AI helps) in `docs/homework/class-03/3-p
 - Box 5 now has a column "Where it stands today", so a plan is not read as a finished product. Each feature says built, built in replay mode, stand-in, planned or not built.
 - Box 6 now explains what the AI does in each step, what checks it, and what is built. The interview row describes what the gateway really does: duties marked said, documented or suggested, one follow-up question, and a reply that is thrown away if it has no proof or an extra field. The cover plan row says an AI is planned and a plain stand-in is used today. A closing paragraph states the honest limit: no live model yet, every answer is a labelled replay, and the recordings came from the answer keys.
 
+Corrected the same day, after Maruf merged #47 (interview, Cover and audit screens): box 5 first said those screens were not built. It now says they are, and that the cover proposal and rules behind the Cover tab are still stand-ins.
+
 ## Why
 The canvas is a hypothesis built from planning documents. The homework asks for it to be true, so these two boxes are written from the code and the project state, not from the plan.
 

@@ -38,13 +38,13 @@ The first column says how important a feature is. The last says where it really 
 | Priority | Feature | Where it stands today |
 |---|---|---|
 | Must | Sign-in with four roles (employee, manager, cover colleague, HR), and a permission check on every request | Built |
-| Must | An AI interview that builds a Role Map where every duty shows its evidence: the employee's own words, a line of the job description, or a guess that stays a question | Built on the server, in replay mode (no live AI yet). The interview screen is not built |
-| Must | The employee confirms or removes each duty | Built on the server. The screen is not built |
-| Must | A cover plan with a coverage rule, and manager approval | The routes are built with stand-in code. The AI proposal and the real rules are planned, and the shapes are proposed, not yet agreed |
+| Must | An AI interview that builds a Role Map where every duty shows its evidence: the employee's own words, a line of the job description, or a guess that stays a question | Built, with its own screen, in replay mode (no live AI yet). Each answer is shown as "Recorded reply (replay)" |
+| Must | The employee confirms or removes each duty | Built: a Confirm and a Dismiss button on each duty |
+| Must | A cover plan with a coverage rule, and manager approval | The Cover tab is built: propose, check, approve. But the proposal and the rules are stand-in code, not yet the real AI or the real rules, and the shapes are proposed, not yet agreed |
 | Should | Capacity check week by week | Planned. A stand-in exists |
 | Should | Change reports in one sentence, with a repaired plan | Not built |
 | Should | A return check that blocks a silent permanent change | Not built |
-| Should | An audit log of every proposal and decision | Events are recorded on the server. The screen is not built |
+| Should | An audit log of every proposal and decision | Built: an Audit log screen lists the recorded events |
 | Could | Leave calendar. Ownership timeline and hourglass chart. Email links for cover colleagues | Not built |
 | Could | Voice input in Bangla. Return explanation in Bangla and English | Not built |
 | Not now | Payments, live integrations, scoring or ranking of people, autonomous AI agents | On purpose |
@@ -54,7 +54,7 @@ The first column says how important a feature is. The last says where it really 
 | Step | What the AI does | What code or a person does | Today |
 |---|---|---|---|
 | Interview | Reads the employee's answer, in Bangla, English or Banglish, and drafts duties. Each duty is marked **said** (their exact words), **documented** (a line of the job description) or **suggested** (a guess, shown only as a question). It also asks one follow-up question | A gateway checks the AI's reply has exactly the right shape and throws it away if a duty has no proof or has an extra field such as a reason. Rule R1 checks every quote is really in the employee's words. The employee confirms each duty | Built, in replay mode: the gateway answers from recordings. Checked on three synthetic cases (English, Banglish, Bangla) |
-| Cover plan | Proposes a colleague for each duty, with a short explanation | Rules check coverage and capacity. The manager approves | Planned. Today a plain stand-in, not an AI, picks the colleague with the most spare hours |
+| Cover plan | Proposes a colleague for each duty, with a short explanation | Rules check coverage and capacity. The manager approves | Planned. The "Propose cover" button works today, but a plain stand-in, not an AI, picks the colleague with the most spare hours |
 | Change report | Turns one sentence into a structured change | Rules recompute dates and impact. The manager approves | Not built |
 | Return | Explains the comparison in plain words | Code computes it. The employee decides | Not built |
 
