@@ -79,6 +79,9 @@ Things another person needs from you, in one place every AI assistant reads at t
 | Since | For | From | What is needed | Where |
 |---|---|---|---|---|
 | 2026-11-26 | everyone | Maruf | **After you pull `main` (PR #32, the interview route):** in `backend/` run `pip install -r requirements-dev.txt` and **`python -m app.seed`** (safe to repeat; an older `shetu.db` has no job description lines, so the interview route answers `502 unknown_source_line`), and in `frontend/` run `npm install`. Then `python -m pytest -q` from the repo root should show 80 passed. Delete this row once you have done it, and add a Handoff line saying so. | PR #32 |
+| 2026-12-17 | Tonni | Maruf | Class 03 homework (see `docs/homework/class-03/README.md`, "Who does what"): draw the main screens and navigation following the Congress layout and add the images to `4-modules-and-screens.md` (item 4); and do interview 1, a manager or head who covered for someone, with notes in `interviews/interview-1-manager.md`. Branch `feature/class-03-tonni`. Real conversations only. | `docs/homework/class-03/` |
+| 2026-12-17 | Mahadi | Maruf | Class 03 homework (see `docs/homework/class-03/README.md`, "Who does what"): rewrite boxes 5 and 6 of `3-product-canvas.md` from what the gateway really does and what is planned, and check the "Where AI fits" table in item 4; and do interview 2, someone who took a long leave and came back, notes in `interviews/interview-2-returner.md`. Branch `feature/class-03-mahadi`. Never ask why someone was on leave. | `docs/homework/class-03/` |
+| 2026-12-17 | Nazha | Maruf | Class 03 homework (see `docs/homework/class-03/README.md`, "Who does what"): check every row of `1-teardown-github-pull-request.md` against a real GitHub pull request page, add screenshots and the loading, empty, blocked and error states; and do interview 3, someone from HR or an administrator, notes in `interviews/interview-3-hr.md`. Branch `feature/class-03-nazha`. | `docs/homework/class-03/` |
 
 ## Handoff log
 
@@ -110,6 +113,7 @@ Append only; newest at the bottom. One line each: date, who to who, what is now 
 
 | 2026-11-28 | Nazha | Maruf, Mahadi | Hardened R1 (`check_quote` in `backend/app/rules/evidence.py`) with `.casefold()` and `MIN_QUOTE_WORDS = 3` plus two unit tests in `backend/tests/test_evidence.py` (82 tests pass). |
 | 2026-11-30 | Mahadi | Maruf, Nazha | T8 is in review (Issue #30). In replay mode the gateway now answers all three cases in `eval/cases/` as well as the Banglish demo sentence. The recorded quotes pass Nazha's R1 with the 3-word minimum. The replies are written from the answer keys, so they test the plumbing, not model accuracy. If a case in `eval/` changes, its entry in `synthetic_cases.json` must change too. Local setup was refreshed after PR #32 (Maruf's request). |
+| 2026-12-17 | Maruf | Tonni, Mahadi, Nazha | Class 03 homework is split four ways in `docs/homework/class-03/README.md`. Each of you has a row in "Requests waiting for a person". Work on your own branch and pull request so no two people edit the same file. |
 
 ## Known conflicts and open questions
 
