@@ -9,14 +9,28 @@
 // STATUS:      REAL. Calls the real backend; there are no stubs in this file.
 // DATA:        Sends only a user id and password at sign-in. Never logs request or response bodies.
 // CONTRACT:    docs/API-CONTRACT.md section 2: Sign in, Sign out, Who am I, List my cases,
-//              Read a case.
+//              Read a case, Answer the interview, Confirm or dismiss a duty and, proposed in T10,
+//              the cover plan, audit and people routes.
 // SECURITY:    The session lives in a cookie the server signs; this code never reads or stores it
 //              (no localStorage, no tokens in JavaScript). `credentials: "same-origin"` lets the
 //              browser send that cookie to our own address, which the proxy forwards to the API.
 // AI NOTE:     Paths are relative ("/api/..."), on purpose: the Vite proxy forwards them. Do not
 //              hard-code http://127.0.0.1:8000 here, or the cookie stops working.
 
-import type { Case, CaseSummary, ErrorBody, LoginRequest, User } from "./types";
+import type {
+  AuditEvent,
+  Case,
+  CaseSummary,
+  CoverPlan,
+  Duty,
+  ErrorBody,
+  Finding,
+  InterviewReply,
+  LoginRequest,
+  Person,
+  Turn,
+  User,
+} from "./types";
 
 /**
  * An error from talking to the backend.
@@ -29,13 +43,16 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly detail: string;
+  /** The failing rule results of a 409 `rules_failed`; empty for every other error. */
+  readonly findings: Finding[];
 
-  constructor(status: number, code: string, detail: string) {
+  constructor(status: number, code: string, detail: string, findings: Finding[] = []) {
     super(detail);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.detail = detail;
+    this.findings = findings;
   }
 }
 
@@ -77,7 +94,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (!response.ok) {
-    if (isErrorBody(body)) throw new ApiError(response.status, body.code, body.detail);
+    if (isErrorBody(body)) {
+      const findings = (body as { findings?: unknown }).findings;
+      throw new ApiError(response.status, body.code, body.detail, Array.isArray(findings) ? (findings as Finding[]) : []);
+    }
     // AI NOTE: the Vite proxy answers 500 or 502 with no JSON when the backend is down.
     const code = response.status >= 500 ? "network_error" : "unexpected_reply";
     const detail =
@@ -127,4 +147,73 @@ export function listCases(): Promise<CaseSummary[]> {
  */
 export function getCase(caseId: string): Promise<Case> {
   return request<Case>(`/api/cases/${encodeURIComponent(caseId)}`);
+}
+
+// ---- Interview, duties and the cover plan (T6 and T14; contract sections 1 and 2, T10 part proposed) ----
+
+/**
+ * POST /api/cases/{caseId}/interview/reply. Sends the whole conversation so far (the server does not
+ * store it) and resolves with the next question and the Role Map as it stands.
+ * Rejects with 403 (not the employee), 422, 502 (the AI could not answer) or 503 (not configured).
+ */
+export function answerInterview(caseId: string, turns: Turn[]): Promise<InterviewReply> {
+  return request<InterviewReply>(`/api/cases/${encodeURIComponent(caseId)}/interview/reply`, {
+    method: "POST",
+    body: JSON.stringify({ turns }),
+  });
+}
+
+/** PATCH /api/cases/{caseId}/duties/{dutyId}. The employee confirms or dismisses; hours may be stated
+ *  by the employee or the manager. Rejects with 409 `plan_already_approved` once cover is approved. */
+export function updateDuty(
+  caseId: string,
+  dutyId: string,
+  change: { decision?: "confirm" | "dismiss"; hours_per_week?: number },
+): Promise<Duty> {
+  return request<Duty>(`/api/cases/${encodeURIComponent(caseId)}/duties/${encodeURIComponent(dutyId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(change),
+  });
+}
+
+/** GET /api/cases/{caseId}/cover. The plan, and what rules R3, R4 and R9 say about it right now. */
+export function getCover(caseId: string): Promise<CoverPlan> {
+  return request<CoverPlan>(`/api/cases/${encodeURIComponent(caseId)}/cover`);
+}
+
+/** POST /api/cases/{caseId}/cover/propose. Manager only. Rejects with 409 `nothing_to_cover`. */
+export function proposeCover(caseId: string): Promise<CoverPlan> {
+  return request<CoverPlan>(`/api/cases/${encodeURIComponent(caseId)}/cover/propose`, { method: "POST" });
+}
+
+/** PUT /api/cases/{caseId}/availability. Manager only: spare hours a week for one colleague. */
+export function recordAvailability(caseId: string, personId: string, spareHoursPerWeek: number): Promise<CoverPlan> {
+  return request<CoverPlan>(`/api/cases/${encodeURIComponent(caseId)}/availability`, {
+    method: "PUT",
+    body: JSON.stringify({ person_id: personId, spare_hours_per_week: spareHoursPerWeek }),
+  });
+}
+
+/** PATCH /api/cases/{caseId}/assignments/{assignmentId}. Manager only: change who holds a duty. */
+export function changeAssignment(caseId: string, assignmentId: string, coverPersonId: string): Promise<CoverPlan> {
+  return request<CoverPlan>(
+    `/api/cases/${encodeURIComponent(caseId)}/assignments/${encodeURIComponent(assignmentId)}`,
+    { method: "PATCH", body: JSON.stringify({ cover_person_id: coverPersonId }) },
+  );
+}
+
+/** POST /api/cases/{caseId}/cover/approve. Manager only. Rejects with 409 `rules_failed`, whose body
+ *  carries the failing `findings` (see ApiError.findings). */
+export function approveCover(caseId: string): Promise<CoverPlan> {
+  return request<CoverPlan>(`/api/cases/${encodeURIComponent(caseId)}/cover/approve`, { method: "POST" });
+}
+
+/** GET /api/cases/{caseId}/audit. Oldest first. Manager of the case and HR only. */
+export function getAudit(caseId: string): Promise<AuditEvent[]> {
+  return request<AuditEvent[]>(`/api/cases/${encodeURIComponent(caseId)}/audit`);
+}
+
+/** GET /api/people. Manager and HR only. */
+export function listPeople(): Promise<Person[]> {
+  return request<Person[]>("/api/people");
 }
