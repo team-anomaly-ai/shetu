@@ -32,27 +32,12 @@ If the team cannot reach all three, say which one was missing and why.
 8. Who else is involved when this happens?
 9. (End, only if they ask) Here is what we are building. What would you want to see in it?
 
-## Note sheet (copy once per person)
+## Where the notes go
 
-| | |
-|---|---|
-| Who (role only, no name needed) | |
-| Date and place | |
-| Their situation, in their words | |
-| How they handle it today | |
-| What went wrong, and what it cost | |
-| A quote worth keeping | |
-| What surprised us | |
-| What this changes in our canvas or screens | |
+One file per conversation, so nobody edits the same file:
 
-## Interview 1
+- [Interview 1, a manager or head](interviews/interview-1-manager.md) (Tonni)
+- [Interview 2, someone who took a long leave](interviews/interview-2-returner.md) (Mahadi)
+- [Interview 3, HR or an administrator](interviews/interview-3-hr.md) (Nazha)
 
-(not done)
-
-## Interview 2
-
-(not done)
-
-## Interview 3
-
-(not done)
+Each file has the same note sheet.
