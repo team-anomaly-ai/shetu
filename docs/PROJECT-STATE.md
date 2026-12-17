@@ -29,6 +29,7 @@ Last updated: 2026-12-17, after pull requests #2 to #45 (#40 is the Class 03 hom
 - **Replay fixtures (T8, Mahadi):** the gateway answers all three synthetic cases (English, Banglish, Bangla) in replay mode, checked against their answer keys. The replies were written from those keys, so this tests the plumbing, not model accuracy.
 - **Selenium browser tests (T9, Nazha):** `e2e/` (`python -m pytest e2e -v`, needs Chrome; not in CI).
 - **Frontend restyle (T2, Tonni):** the Congress look (decision 34). The screens are still sign-in, the case list and the case page; the other screens are not built.
+- **Interview, Cover and audit screens (T6 and T14 in part; Maruf for Tonni, in review):** the four-stage bridge (Map, Cover, Hold, Fit), the interview with confirm, dismiss and hours, the Cover tab (proposal, rules R3, R4 and R9, approval, spare hours) and the audit log. Replies are recordings and the cover proposal and rules are stand-ins; each screen says so. Not built: the overview, the People page, Hold and Fit.
 - **Cover plan routes (T11, Maruf; merged in #43; 115 tests after the review fixes):** cover, availability, assignment, approve, audit and people routes, with `STUB(T12)` for `propose_cover` and `STUB(T13)` for the rules R3, R4 and R9 in `backend/app/cover_stubs.py`. The cover contract they follow is **proposed, not agreed**; Nazha has said she will not sign it off until the points in her review of #43 are answered (the fixes are in the review-fixes pull request). How it works: `docs/CODE-EXPLANATION.md`.
 
 The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/learn/index.html`. The full plan, slides and Excel draft are in `docs/planning/`.
@@ -37,7 +38,7 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 
 | Board row | What | Who | Where |
 |---|---|---|---|
-| T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | not started on GitHub |
+| T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | built by Maruf for Tonni, in review |
 
 ## Next up
 

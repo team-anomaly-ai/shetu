@@ -87,6 +87,30 @@ For the manager, from sign-in to an approved cover plan:
 
 Nowhere does the AI approve, set a date or calculate hours.
 
+## Screens from the running app
+
+These are screenshots of the real app (React and FastAPI on one laptop), taken on 17 December 2026 with synthetic demo people. They are not mock-ups. The AI part is a **recording** (replay) and the Cover proposal is a **stand-in**, and each screen says so; no live AI model is connected yet. The Cover screens follow the Congress build's layout in our own stack (decision 35, proposed).
+
+**1. Sign in.** Demo accounts for the four roles, and a user id and password form.
+
+![Sign in](images/screen-1-sign-in.png)
+
+**2. Leave cases.** The cases this person may read, each with a small four-stage progress line (Map, Cover, Hold, Fit).
+
+![Leave cases](images/screen-2-leave-cases.png)
+
+**3. A leave, Map tab (the employee's view).** The bridge across the top is the tab bar. Under it: the interview (the employee's own words are kept as evidence), then the Role Map. Each duty shows where it comes from (Said, Documented, Suggested) and has Confirm, Dismiss and hours controls. The AI never confirms anything. The "Recorded reply (replay)" tag shows the answer came from a recording.
+
+![Map tab](images/screen-3-map-interview-role-map.png)
+
+**4. A leave, Cover tab (the manager's view), plan blocked.** The AI proposed owners; the manager moved one duty to a colleague with too few spare hours. Rule R4 names the person and the week, and the Approve button stays off. Rule R3 checks every day of the leave has an owner.
+
+![Cover tab, blocked](images/screen-4-cover-blocked.png)
+
+**5. Cover tab after approval, with the audit log.** The manager fixed the plan and approved it. The plan is locked, the stage moved on to Hold, and the audit log shows who did what and when.
+
+![Cover tab, approved](images/screen-5-cover-approved-audit.png)
+
 ## Built today and not yet
 
-Built: sign-in, the leaves list, the leave page with the bridge and the Role Map, the interview and confirm routes (replay mode), the evidence rules R1 and R2. Not built: the overview, the Cover, Hold and Fit tabs, People and Audit log, and the rules R3 to R9.
+Built (merged or in review): sign-in, the leaves list, the leave page with the four-stage bridge, the interview and the Role Map with confirm, dismiss and hours (T6), the Cover tab with the rules R3, R4 and R9 as stand-ins, approval and the audit log (T14, part), the evidence rules R1 and R2. Not built: the overview with the calendar and "Needs your attention" list, the People page, the Hold and Fit tabs, and the real AI proposal and the real rules R3 to R9 (they are stand-ins). Hold and Fit show a plain "not part of the app yet" panel.
