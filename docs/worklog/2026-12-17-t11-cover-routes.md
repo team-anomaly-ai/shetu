@@ -1,7 +1,7 @@
 # T11: the cover plan routes
 
 - Author: Maruf
-- Branch: feature/t11-cover-routes
+- Branch: feature/t11-cover-plan-routes
 - Date: 2026-12-17
 - Depends on: the contract proposal in `feature/update-2-plan` (T10)
 
