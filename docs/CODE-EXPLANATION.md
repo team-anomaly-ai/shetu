@@ -296,3 +296,21 @@ An automated browser test suite in `e2e/` (`conftest.py` and `test_user_flows.py
 1. `app_servers` in `e2e/conftest.py` runs `python -m app.seed` against a temporary SQLite file so tests never touch `backend/shetu.db`, then starts Uvicorn and Vite and polls `/healthz` until both respond.
 2. Each test receives a fresh Chrome instance (`driver` fixture) with clean cookies and clicks the real UI elements via Tonni's `data-testid` hooks (`demo-u-nusrat`, `case-card-case-1`, `case-page`, `duty-duty-1`, `case-forbidden`, `sign-out`).
 3. `pytest.ini` keeps `testpaths = backend/tests eval`, so fast unit/eval tests run without Chrome while `python -m pytest e2e -v` runs the full browser suite.
+
+## The cover plan routes (board row T11, owner: Maruf; proposed, depends on the T10 contract)
+
+**What it does.** Once the employee has confirmed some duties, the manager asks for a cover plan. The plan gives every confirmed duty to a colleague for the whole leave. Two rules check it: R3 (every confirmed duty has an owner on every day) and R4 (no colleague carries more weekly hours than they said they can spare, week by week). The manager can change an owner or dates, record spare hours, and approve only when every rule passes. The audit log records each step with who and when. Files: `backend/app/routes/cover.py`, `backend/app/models.py` (`Assignment`, `Availability`), `backend/app/cover_stubs.py`, `backend/tests/test_cover.py`.
+
+**How a request flows.** The route checks who is calling (only the manager of the case changes anything; the employee and HR may read) and loads the case. Every cover route then calls `build_plan`, which reads the assignments, spare hours and duties from the database and runs the rules fresh, so the answer never relies on a stored verdict. Approving runs the rules once more on what is stored: a screen that is out of date cannot approve a plan that no longer passes. A failing approval answers `409 rules_failed` with the failing findings, so the screen can say which duty and which day.
+
+**Which parts are AI, which are code.** In the real design the AI only picks a colleague for each duty and writes one sentence about why (`rationale`). Code sets the dates (the whole leave) and reads hours only from duties a person filled in. Today the pick is a stand-in, `propose_cover` in `cover_stubs.py`, which gives each duty to the colleague with the most spare hours left. It is plain code and says `mode: "replay"`, so it is never shown as live. Mahadi's real `propose_cover` (T12) replaces it by changing one import.
+
+**What is not real yet.** `STUB(T12)`: the AI proposal. `STUB(T13)`: the rules R3, R4 and R9 are written here as stand-ins; Nazha owns the rules and her versions and tests replace them. The contract for all of this is a proposal until Tonni, Mahadi and Nazha have seen it (`docs/API-CONTRACT.md`).
+
+**Why unknown hours fail R4.** A duty's hours are null until a person states them. If the plan needs a number that nobody gave, the rule fails and says so, instead of guessing. The employee or the manager sets hours with `PATCH .../duties/{duty_id}`.
+
+**Questions an instructor might ask.**
+- *Why can't the AI approve the plan?* Approval is a decision about people's work, so a person makes it. The AI proposes and the rules check.
+- *Why recompute the rules on approval?* The plan could have changed since the screen loaded. The stored plan is the truth.
+- *Why is the field called `rationale`?* The word `reason` is banned in our data so that nothing can ever hold a reason for leave.
+- *Why can HR not approve?* In this version only the manager of the case does (rule R9). HR reads and audits.

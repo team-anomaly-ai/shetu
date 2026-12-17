@@ -18,10 +18,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 class ApiError(Exception):
     """An error we expect and want to explain to the caller."""
 
-    def __init__(self, status: int, code: str, detail: str):
+    def __init__(self, status: int, code: str, detail: str, extra: dict | None = None):
         self.status = status
         self.code = code
         self.detail = detail
+        # Extra fields next to code and detail, for example the failing `findings` of a 409 `rules_failed`
+        # (docs/API-CONTRACT.md, "Error"). Never put model text or a reason for leave here.
+        self.extra = extra or {}
 
 
 def _body(code: str, detail: str) -> dict:
@@ -33,7 +36,7 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
-        return JSONResponse(status_code=exc.status, content=_body(exc.code, exc.detail))
+        return JSONResponse(status_code=exc.status, content={**_body(exc.code, exc.detail), **exc.extra})
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
