@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-12-17, after pull requests #2 to #41 (#40 is the Class 03 homework, #41 the Update 2 plan and the proposed cover contract): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
+Last updated: 2026-12-17, after pull requests #2 to #45 (#40 is the Class 03 homework, #41 the Update 2 plan and the proposed cover contract, #43 the cover routes, #44 the presentation plan, #45 Nazha's GitHub teardown for the homework): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
 
 ## Milestones
 
@@ -29,7 +29,7 @@ Last updated: 2026-12-17, after pull requests #2 to #41 (#40 is the Class 03 hom
 - **Replay fixtures (T8, Mahadi):** the gateway answers all three synthetic cases (English, Banglish, Bangla) in replay mode, checked against their answer keys. The replies were written from those keys, so this tests the plumbing, not model accuracy.
 - **Selenium browser tests (T9, Nazha):** `e2e/` (`python -m pytest e2e -v`, needs Chrome; not in CI).
 - **Frontend restyle (T2, Tonni):** the Congress look (decision 34). The screens are still sign-in, the case list and the case page; the other screens are not built.
-- **Cover plan routes (T11, Maruf; in review, 110 tests):** cover, availability, assignment, approve, audit and people routes, with `STUB(T12)` for `propose_cover` and `STUB(T13)` for the rules R3, R4 and R9 in `backend/app/cover_stubs.py`. The cover contract they follow is **proposed, not agreed**. How it works: `docs/CODE-EXPLANATION.md`.
+- **Cover plan routes (T11, Maruf; merged in #43; 115 tests after the review fixes):** cover, availability, assignment, approve, audit and people routes, with `STUB(T12)` for `propose_cover` and `STUB(T13)` for the rules R3, R4 and R9 in `backend/app/cover_stubs.py`. The cover contract they follow is **proposed, not agreed**; Nazha has said she will not sign it off until the points in her review of #43 are answered (the fixes are in the review-fixes pull request). How it works: `docs/CODE-EXPLANATION.md`.
 
 The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/learn/index.html`. The full plan, slides and Excel draft are in `docs/planning/`.
 
@@ -41,7 +41,7 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 
 ## Next up
 
-1. **Update 2 plan** (`docs/UPDATE-2-PLAN.md`, merged in #41): the stages are Map, Cover, Hold, Fit (decision 35, proposed). T12 `propose_cover` (Mahadi), T13 rules R3, R4, R9 and the cover Selenium flow (Nazha), T14 frontend: T6 first, then the overview, Cover tab and audit (Tonni), T11 routes (Maruf, in review). Class 03 homework: `docs/homework/class-03/README.md`. Record settled product decisions in `docs/DECISIONS.md`.
+1. **Update 2 plan** (`docs/UPDATE-2-PLAN.md`, merged in #41): the stages are Map, Cover, Hold, Fit (decision 35, proposed). T12 `propose_cover` (Mahadi), T13 rules R3, R4, R9 and the cover Selenium flow (Nazha), T14 frontend: T6 first, then the overview, Cover tab and audit (Tonni), T11 routes (Maruf, merged in #43; review fixes in the next pull request). Class 03 homework: `docs/homework/class-03/README.md`. Record settled product decisions in `docs/DECISIONS.md`.
 2. Get the FastAPI, React/Vite and SQLite foundation running, including sign-in, CI and the AI gateway with replay. Then connect interview, evidence, confirmation, and dated cover approval as one flow.
 3. Write the first six synthetic cases in parallel. Compare live model candidates on those cases and prepare a labeled replay for the checkpoint. Attempt the HOLD change-parsing spike once the MAP path is working.
 4. Stretch, in order: hourglass chart, then voice input (first stretch feature, after HOLD works).
@@ -51,7 +51,7 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 - Hosted AI provider not chosen (decided by the bake-off).
 - The faculty's later checkpoint dates (Update 1 at 30%, Update 2) are unknown. Maruf confirmed that Thursday 26 November is the final date for the 10 to 15% presentation; an earlier note about Sunday 29 November is dropped.
 - A separate, public **Congress** build of Shetu exists (`SpicyFalcon619/shetu-congress`, Next.js and PostgreSQL, made by Maruf and Tonni for the AI Builders Congress 2026; its team page also lists Rowshonur Rahman Rizvy, who is not on the lab team, so credit him when adapting ideas). Our proposal answers called the earlier work "a one-case prototype". The team has to decide how to tell the instructor. This lab project stays a new build here, and anything adapted from Congress is credited in the worklog.
-- The learning guide on GitHub Pages is **public** (anyone with the link), even though the repository is private. Only `docs/learn` is published. Never put names with student IDs, emails, keys or course PDFs in `docs/learn`.
+- The repository itself is **public** (checked on GitHub on 17 December 2026; it was written down as private before, and nobody has recorded when it changed). So everything in it can be read by anyone: never commit names with student IDs, emails, keys, course PDFs, or anything that identifies a person we interviewed. The learning guide on GitHub Pages publishes only `docs/learn`. Never put names with student IDs, emails, keys or course PDFs in `docs/learn`.
 - Member roles are **confirmed** (all four accepted on 23 November 2026, reported by Maruf): Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality. Details: `docs/TEAM-BOARD.md`. `CONTRIBUTIONS.md` is not created yet; add it when the first work lands.
 - Hosted AI provider, and who holds the API key, not decided.
 - Task tracking: GitHub Issues with a Projects board is proposed instead of Jira. Not decided.
@@ -104,6 +104,9 @@ This list lags by one: the pull request that updates this file cannot list itsel
 | #39 | Replay fixtures for the three synthetic cases and a gateway check (T8; Issue #30) | HasanGMS0047 | SpicyFalcon619, approved by SpicyFalcon619 |
 | #40 | Class 03 homework: teardown, interviews, canvas, screens, payments, split four ways | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
 | #41 | Update 2 plan, proposed cover contract (T10), decision 35 | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19. The other three members have not yet confirmed the contract |
+| #43 | Cover plan routes with labelled stand-in rules (T11) | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19. Nazha's review came after the merge |
+| #44 | Plan the Sunday 20 December presentation and record the deadline | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
+| #45 | Class 03 item 1: live GitHub pull request teardown and screenshots | NazhaTarannum (one wording fix pushed by Maruf on her branch) | tonni19, approved by tonni19 |
 
 ## Things every assistant should know right now
 

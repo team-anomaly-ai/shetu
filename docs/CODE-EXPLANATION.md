@@ -314,3 +314,4 @@ An automated browser test suite in `e2e/` (`conftest.py` and `test_user_flows.py
 - *Why recompute the rules on approval?* The plan could have changed since the screen loaded. The stored plan is the truth.
 - *Why is the field called `rationale`?* The word `reason` is banned in our data so that nothing can ever hold a reason for leave.
 - *Why can HR not approve?* In this version only the manager of the case does (rule R9). HR reads and audits.
+- *What happens if a duty is dismissed or its hours change after the plan is approved?* Those changes are refused with 409 `plan_already_approved`, so an approved plan can never sit next to a failing rule. Changes during the leave belong to the Hold stage. If a duty is dismissed before approval, rule R4 fails for its assignment and says "propose cover again".

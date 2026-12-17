@@ -12,6 +12,7 @@
 
 from datetime import date
 
+from app.ai.schemas import GatewayError
 from app.cover_stubs import check_capacity, check_coverage, may_approve
 from tests.conftest import login
 
@@ -162,6 +163,71 @@ def test_a_bad_assignment_change_is_refused(client):
     assert client.patch(f"{CASE}/assignments/nope", json={"end_date": "2027-02-01"}).status_code == 404
 
 
+# ---- review fixes (Nazha's review of #43) -----------------------------------------------------
+
+
+def test_an_approved_plan_is_locked_against_changes_to_hours_and_duties(client):
+    confirm_both_duties_with_hours(client)
+    propose(client)
+    assert client.post(f"{CASE}/cover/approve").status_code == 200
+
+    spare = client.put(f"{CASE}/availability", json={"person_id": "u-tania", "spare_hours_per_week": 1})
+    assert spare.status_code == 409 and spare.json()["code"] == "plan_already_approved"
+
+    manager_hours = client.patch(f"{CASE}/duties/duty-1", json={"hours_per_week": 40})
+    assert manager_hours.status_code == 409 and manager_hours.json()["code"] == "plan_already_approved"
+
+    login(client, "u-nusrat")
+    dismissed = client.patch(f"{CASE}/duties/duty-1", json={"decision": "dismiss"})
+    assert dismissed.status_code == 409 and dismissed.json()["code"] == "plan_already_approved"
+
+    login(client, "u-shirin")
+    plan = client.get(f"{CASE}/cover").json()
+    assert plan["approved"] is True and plan["can_approve"] is True  # nothing slipped under the approval
+
+
+def test_dismissing_a_duty_after_the_proposal_fails_r4_instead_of_being_dropped(client):
+    confirm_both_duties_with_hours(client)
+    propose(client)
+    login(client, "u-nusrat")
+    assert client.patch(f"{CASE}/duties/duty-2", json={"decision": "dismiss"}).status_code == 200
+
+    login(client, "u-shirin")
+    plan = client.get(f"{CASE}/cover").json()
+    stale = [f for f in plan["findings"] if f["rule"] == "R4" and not f["ok"] and f["duty_id"] == "duty-2"]
+    assert stale and "not confirmed" in stale[0]["message"]
+    assert plan["can_approve"] is False
+    assert client.post(f"{CASE}/cover/approve").status_code == 409
+
+
+def test_an_assignment_must_stay_inside_the_leave(client):
+    confirm_both_duties_with_hours(client)
+    a = propose(client)["assignments"][0]
+    for body in ({"start_date": "2026-12-01"}, {"end_date": "2027-07-30"}):
+        r = client.patch(f"{CASE}/assignments/{a['id']}", json=body)
+        assert r.status_code == 422 and r.json()["code"] == "invalid_dates"
+
+
+def test_a_gateway_failure_in_propose_becomes_502_or_503(client, monkeypatch):
+    confirm_both_duties_with_hours(client)
+    login(client, "u-shirin")
+
+    def fail(code):
+        def raiser(*args, **kwargs):
+            raise GatewayError(code, "The AI could not answer.")
+
+        return raiser
+
+    monkeypatch.setattr("app.routes.cover.propose_cover", fail("invalid_reply"))
+    r = client.post(f"{CASE}/cover/propose")
+    assert r.status_code == 502 and r.json()["code"] == "invalid_reply"
+
+    monkeypatch.setattr("app.routes.cover.propose_cover", fail("live_not_configured"))
+    r = client.post(f"{CASE}/cover/propose")
+    assert r.status_code == 503 and r.json()["code"] == "live_not_configured"
+    assert client.get(CASE).json()["stage"] == "map"  # a failed proposal changes nothing
+
+
 # ---- permissions (SECURITY) -------------------------------------------------------------------
 
 
@@ -241,3 +307,20 @@ def test_r4_is_checked_week_by_week_and_unknown_stays_unknown():
 def test_r9_only_the_manager_approves():
     assert may_approve("u-shirin", "u-shirin")["ok"]
     assert not may_approve("u-farhana", "u-shirin")["ok"]
+
+
+def test_r4_fails_for_an_assignment_to_a_duty_that_is_no_longer_confirmed():
+    duties = [
+        {"id": "d1", "title": "Report", "confirmation": "confirmed", "hours_per_week": 4.0},
+        {"id": "d2", "title": "Payroll", "confirmation": "dismissed", "hours_per_week": 9.0},
+    ]
+    assignments = [
+        {"duty_id": "d1", "cover_person_id": "p1", "start_date": START, "end_date": END},
+        {"duty_id": "d2", "cover_person_id": "p1", "start_date": START, "end_date": END},
+    ]
+    spare = [{"person_id": "p1", "spare_hours_per_week": 4.0}]
+    findings = check_capacity(duties, assignments, spare, START, END)
+    stale = [f for f in findings if f["duty_id"] == "d2"]
+    assert stale and not stale[0]["ok"] and stale[0]["rule"] == "R4"
+    # The dismissed duty's 9 hours are not counted: p1 still fits the 4 hours of the confirmed duty.
+    assert any(f["person_id"] == "p1" and f["ok"] and f["duty_id"] is None for f in findings)

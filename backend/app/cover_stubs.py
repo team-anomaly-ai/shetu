@@ -86,6 +86,22 @@ def check_capacity(
     by_duty = {d["id"]: d for d in duties}
     spare = {a["person_id"]: a["spare_hours_per_week"] for a in availability}
     findings = []
+    # An assignment to a duty that is no longer confirmed (for example dismissed after the proposal) is
+    # a failing finding, never silently dropped and never counted in anyone's hours.
+    live = []
+    for a in assignments:
+        duty = by_duty[a["duty_id"]]
+        if duty["confirmation"] == "confirmed":
+            live.append(a)
+        else:
+            findings.append(
+                _finding(
+                    "R4", False,
+                    f"'{duty['title']}' is not confirmed any more, so its cover assignment cannot count. Propose cover again.",
+                    duty_id=duty["id"], person_id=a["cover_person_id"],
+                )
+            )
+    assignments = live
     people = sorted({a["cover_person_id"] for a in assignments})
     for person in people:
         who = names.get(person, person)
