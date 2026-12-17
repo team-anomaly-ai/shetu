@@ -18,7 +18,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Case, Duty, JobDescriptionLine, User
+from app.models import Availability, Case, Duty, JobDescriptionLine, User
 from app.security import hash_password
 
 DEMO_PASSWORD = "shetu-demo"
@@ -56,6 +56,9 @@ DUTIES = [
 ]
 
 
+# (person, spare hours a week) for case-1.
+AVAILABILITY = [("u-tania", 6.0), ("u-rafiq", 4.0), ("u-imran", 3.0)]
+
 # A short synthetic job description for each case: (line_id, text). The interview shows these lines to
 # the AI so it can cite one for a "documented" duty. jd-3 is the line the recorded Banglish reply cites.
 JD_LINES = [
@@ -88,6 +91,10 @@ def seed(db: Session) -> None:
                     hours_per_week=hours,
                 )
             )
+    # Spare hours a week the colleagues gave for case-1 (synthetic). The manager can change them.
+    for person, hours in AVAILABILITY:
+        if not db.scalars(select(Availability).where(Availability.case_id == "case-1", Availability.person_id == person)).first():
+            db.add(Availability(case_id="case-1", person_id=person, spare_hours_per_week=hours, given_on=date(2026, 12, 15)))
     for cid, *_ in CASES:
         if not db.scalars(select(JobDescriptionLine).where(JobDescriptionLine.case_id == cid)).first():
             for position, (line_id, text) in enumerate(JD_LINES, start=1):

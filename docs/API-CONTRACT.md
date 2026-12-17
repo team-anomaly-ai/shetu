@@ -151,11 +151,13 @@ def check_coverage(duties: list[Duty], assignments: list[Assignment],
     confirmed duty, with `first_uncovered_date` when there is a gap."""
 
 def check_capacity(duties: list[Duty], assignments: list[Assignment],
-                   availability: list[Availability], leave_start: date, leave_end: date) -> list[Finding]:
+                   availability: list[Availability], leave_start: date, leave_end: date,
+                   names: dict[str, str] | None = None) -> list[Finding]:
     """R4: for each cover person and each week (Monday to Sunday) of the leave, the sum of
     `hours_per_week` of the duties they hold that week must not exceed `spare_hours_per_week`.
     Unknown hours (null) or no availability recorded for an assigned person is a failing
-    Finding that says so: unknown stays unknown, code never guesses."""
+    Finding that says so: unknown stays unknown, code never guesses. `names` (user id to
+    display name) is optional and only makes the messages readable."""
 
 def may_approve(user_id: str, manager_id: str) -> Finding:
     """R9: only the manager of the case approves."""
