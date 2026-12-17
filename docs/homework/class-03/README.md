@@ -1,6 +1,6 @@
 # Class 03 homework: from software to a product people love
 
-Team Anomaly, project Shetu. The homework has five items. This folder is our answer, committed to the team repository (the course says one repo per team, and this is ours). Due date: not given on the slide ("DUE [DATE]"), so ask the instructor.
+Team Anomaly, project Shetu. The homework has five items. This folder is our answer, committed to the team repository (the course says one repo per team, and this is ours). The team presents this as a presentation on **Sunday 20 December 2026**, with a project update the same day (see [6-presentation.md](6-presentation.md)), so everything must be merged by Saturday 19 December.
 
 ## Who does what
 
@@ -27,6 +27,7 @@ Rules for everyone:
 | 3. Fill in the product canvas | [3-product-canvas.md](3-product-canvas.md) | Draft. Every box is a hypothesis until the interviews are done |
 | 4. Sketch modules and main screens | [4-modules-and-screens.md](4-modules-and-screens.md) | Draft. Tonni adds the drawings. The tab structure (three or four) is a proposal |
 | 5. Decide on payments, then push to GitHub | [5-payments.md](5-payments.md) | Decided: no payments in the lab build |
+| Presentation, Sunday 20 December | [6-presentation.md](6-presentation.md) | Plan written. Maruf builds the deck on Saturday from the merged files |
 
 ## Order
 
