@@ -55,6 +55,11 @@ Target: the 10 to 15% progress presentation on **Thursday 26 November 2026**. ID
 | T7 | First three synthetic cases with answer keys | Nazha | Done (merged, PR #24) | nothing | `eval/cases/` (English, Banglish, Bangla) + `eval/loader.py` & tests | branch `feature/t7-synthetic-cases` |
 | T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | In review | T3, T7 | Replay replies for the English, Banglish and Bangla cases in `eval/cases/`; the default replay adapter reads every file in `backend/app/ai/fixtures/replay/` | Issue #30, branch `feature/30-replay-cases` |
 | T9 | Selenium end-to-end browser test suite for sign-in, Role Map view, 403 enforcement, and sign-out | Nazha | In review (branch `feature/selenium-e2e`; 5 browser tests pass) | T1, T2 | `e2e/conftest.py` & `e2e/test_user_flows.py` (`python -m pytest e2e -v`) | branch `feature/selenium-e2e` |
+| T10 | Decision 35 and the contract for the cover plan: assignments and availability shapes, the cover routes, the `cover` stage | Maruf | Proposed (`docs/UPDATE-2-PLAN.md`), not started | the three decisions in the plan | The Assignment, Availability, Finding and Cover plan shapes in `docs/API-CONTRACT.md` | |
+| T11 | Cover, availability, audit and people routes, seed data and tests | Maruf | Proposed, not started | T10; T12 and T13 (stub until merged) | `GET/PUT/PATCH/POST` cover routes, `GET .../audit`, `GET /api/people` | |
+| T12 | `propose_cover` gateway task: schema, prompt, replay replies for the three synthetic cases, tests | Mahadi | Proposed, not started | T10 (Assignment shape) | `propose_cover(...)` in `backend/app/ai/` | |
+| T13 | Rules R3 (coverage by date), R4 (weekly capacity), R9 (only the manager approves) with tests; then a Selenium cover flow | Nazha | Proposed, not started | T10 (Assignment and Availability shapes) | `backend/app/rules/` functions for R3, R4, R9; `e2e/` cover flow | |
+| T14 | Frontend: T6 first, then the overview, the Cover tab and the audit log, ported from the Congress screens | Tonni | Proposed, not started | T5 (merged); T11 for the Cover tab | The Map, overview, Cover and audit screens | |
 
 When a row needs more than the Thursday scope, add it below with the next free ID.
 
