@@ -14,6 +14,8 @@
 //                /sign-in          the sign-in screen (anyone)
 //                /                 the cases this person may read (GET /api/cases)
 //                /cases/:caseId    the case page (signed in; the server decides 403)
+//                /overview         numbers and what needs attention (manager, HR)
+//                /people           who is in the workspace (manager, HR; the server decides 403)
 //                anything else     "page not found"
 //              Every page that needs a signed-in user goes inside <SignedInLayout>. The
 //              interview screen (T6) will be added there as cases/:caseId/interview.
@@ -24,6 +26,8 @@ import { AppShell } from "./components/AppShell";
 import { StatusPanel } from "./components/StatusPanel";
 import { CaseListPage } from "./pages/CaseListPage";
 import { CasePage } from "./pages/CasePage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { PeoplePage } from "./pages/PeoplePage";
 import { SignInPage } from "./pages/SignInPage";
 import { useSession } from "./session";
 
@@ -100,6 +104,8 @@ export function App() {
       <Route element={<SignedInLayout />}>
         <Route index element={<CaseListPage />} />
         <Route path="cases/:caseId" element={<CasePage />} />
+        <Route path="overview" element={<OverviewPage />} />
+        <Route path="people" element={<PeoplePage />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

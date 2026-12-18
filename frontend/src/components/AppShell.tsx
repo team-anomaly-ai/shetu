@@ -48,6 +48,18 @@ export function AppShell({ user }: { user: User }) {
             <Icon name="calendar-range" />
             <span>Leave cases</span>
           </NavLink>
+          {(user.role === "manager" || user.role === "hr") && (
+            <>
+              <NavLink to="/overview" className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}>
+                <Icon name="shield-check" />
+                <span>Overview</span>
+              </NavLink>
+              <NavLink to="/people" className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}>
+                <Icon name="file-text" />
+                <span>People</span>
+              </NavLink>
+            </>
+          )}
         </nav>
 
         <div className="sidebar-note">
