@@ -90,8 +90,8 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
             [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
             cwd=str(BACKEND_DIR),
             env=backend_env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            stdout=subprocess.DEVNULL,  # nobody reads the pipe; a full pipe freezes the server
+            stderr=subprocess.DEVNULL,
             start_new_session=(os.name != "nt"),
         )
         started.append(backend_proc)
@@ -99,8 +99,8 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
             [npm, "run", "dev", "--", "--host", "localhost", "--port", "5173", "--strictPort"],
             cwd=str(FRONTEND_DIR),
             env=os.environ.copy(),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            stdout=subprocess.DEVNULL,  # nobody reads the pipe; a full pipe freezes the server
+            stderr=subprocess.DEVNULL,
             start_new_session=(os.name != "nt"),
         )
         started.append(frontend_proc)
