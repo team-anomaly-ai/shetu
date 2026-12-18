@@ -305,7 +305,7 @@ An automated browser test suite in `e2e/` (`conftest.py` and `test_user_flows.py
 
 **Which parts are AI, which are code.** In the real design the AI only picks a colleague for each duty and writes one sentence about why (`rationale`). Code sets the dates (the whole leave) and reads hours only from duties a person filled in. Today the pick is a stand-in, `propose_cover` in `cover_stubs.py`, which gives each duty to the colleague with the most spare hours left. It is plain code and says `mode: "replay"`, so it is never shown as live. Mahadi's real `propose_cover` (T12) replaces it by changing one import.
 
-**What is not real yet.** `STUB(T12)`: the AI proposal. `STUB(T13)`: the rules R3, R4 and R9 are written here as stand-ins; Nazha owns the rules and her versions and tests replace them. The contract for all of this is a proposal until Tonni, Mahadi and Nazha have seen it (`docs/API-CONTRACT.md`).
+**What is not real yet.** The AI proposal only replays recorded answers until a live model is chosen. The rules R3, R4 and R9 are real and live in `backend/app/rules/cover.py` (T13), with their own unit tests in `backend/tests/test_cover_rules.py`; Maruf first wrote them on 2026-12-18 because T13 had not started, and Nazha owns them from here. The contract for all of this is a proposal until Tonni, Mahadi and Nazha have seen it (`docs/API-CONTRACT.md`).
 
 **Why unknown hours fail R4.** A duty's hours are null until a person states them. If the plan needs a number that nobody gave, the rule fails and says so, instead of guessing. The employee or the manager sets hours with `PATCH .../duties/{duty_id}`.
 

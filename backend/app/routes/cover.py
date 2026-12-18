@@ -3,11 +3,10 @@
 #              (capacity) and R9 (only the manager approves) check it, and the manager approves. Also the
 #              audit log and the people list. "AI proposes, rules check, people decide."
 # OWNER:       Maruf (board row T11)
-# DEPENDS ON:  app/ai/gateway.py (propose_cover, T12); app/cover_stubs.py (STUB(T13) R3, R4, R9); app/models.py;
+# DEPENDS ON:  app/ai/gateway.py (propose_cover, T12); app/rules/cover.py (R3, R4, R9, T13); app/models.py;
 #              app/security.py; docs/API-CONTRACT.md ("Cover plan" and the cover routes, proposed T10)
 # USED BY:     the React Cover tab, overview and audit screens (Tonni, T14); backend/tests/test_cover.py
-# STATUS:      PARTIAL: the routes are real; propose_cover is real but replay only; the rules are stand-ins
-#              (STUB(T13)) until Nazha's part is merged. Replace the import below.
+# STATUS:      REAL, except that propose_cover only replays recorded answers until a live model is chosen.
 # DATA:        Synthetic only. No reason for leave, no medical or family details, ever.
 # SECURITY:    Every route checks who is calling on the server. Only the manager of the case proposes,
 #              changes, records availability and approves (rule R9). The employee and HR may read.
@@ -25,11 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.gateway import propose_cover
 from app.ai.schemas import Candidate, CoverDuty, GatewayError
-from app.cover_stubs import (  # STUB(T13): swap this import for the rules module when merged
-    check_capacity,
-    check_coverage,
-    may_approve,
-)
+from app.rules.cover import check_capacity, check_coverage, may_approve
 from app.db import get_db
 from app.errors import ApiError
 from app.models import Assignment, AuditEvent, Availability, Case, Duty, User
@@ -262,7 +257,7 @@ def approve(case_id: str, user: User = Depends(current_user), db: Session = Depe
     findings, so the screen can say which duty and which day. Errors: 403, 404, 409 `plan_already_approved`.
     """
     case = _case_for_manager(case_id, user, db)
-    permission = may_approve(user.id, case.manager_id)  # STUB(T13) R9; the check above already enforces it
+    permission = may_approve(user.id, case.manager_id)  # R9; the check above already enforces it
     plan = build_plan(case, db)
     _not_approved(plan)
     failing = [f for f in plan["findings"] + [permission] if not f["ok"]]

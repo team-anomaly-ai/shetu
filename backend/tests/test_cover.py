@@ -1,11 +1,11 @@
 # FILE:        backend/tests/test_cover.py
 # PURPOSE:     Tests for the cover plan routes (propose, availability, change, approve, audit, people) and
-#              for the stand-in rules R3, R4, R9.
-# OWNER:       Maruf (board row T11). Nazha (T13) owns the rules and will add her own tests for them.
-# DEPENDS ON:  app/routes/cover.py, app/cover_stubs.py, tests/conftest.py (client, login)
+#              for the rules R3, R4, R9 as the routes use them.
+# OWNER:       Maruf (board row T11). Rule unit tests are in test_cover_rules.py (Nazha, T13).
+# DEPENDS ON:  app/routes/cover.py, app/rules/cover.py, tests/conftest.py (client, login)
 # USED BY:     CI
-# STATUS:      REAL for the routes. The AI proposal and the rules are stand-ins (STUB(T12), STUB(T13)), so
-#              these tests prove the plumbing and the permissions, not model quality.
+# STATUS:      REAL. The AI proposal replays recorded answers, so these tests prove the plumbing, the
+#              rules and the permissions, not model quality.
 # DATA:        Synthetic only (case-1: Nusrat Jahan, manager Shirin Akter, colleagues Tania, Rafiq, Imran).
 # AI NOTE:     Seeded spare hours for case-1: Tania 6, Rafiq 4, Imran 3. Seeded duties have unknown
 #              hours on purpose, so a test must set hours before R4 can pass.
@@ -13,7 +13,7 @@
 from datetime import date
 
 from app.ai.schemas import GatewayError
-from app.cover_stubs import check_capacity, check_coverage, may_approve
+from app.rules.cover import check_capacity, check_coverage, may_approve
 from tests.conftest import login
 
 CASE = "/api/cases/case-1"
