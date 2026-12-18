@@ -1,20 +1,12 @@
-# One image for a hosted demo: builds the React app, then serves it and the API from one FastAPI process.
-# Used by render.yaml. Local development does not use this (see README: Vite on 5173 plus uvicorn on 8000).
-
-FROM node:22-slim AS web
-WORKDIR /web
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend/ ./
-RUN npm run build
+# The API for the hosted demo (Render). The React app is hosted separately on Vercel, which forwards /api here;
+# this server shows a status page at its root. To serve the app from here too, build frontend/ and set
+# SHETU_FRONTEND_DIR (see docs/DEPLOY.md). Local development does not use this image.
 
 FROM python:3.12-slim
 WORKDIR /app/backend
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
-COPY --from=web /web/dist /app/frontend_dist
-ENV SHETU_FRONTEND_DIR=/app/frontend_dist
-# The database is a SQLite file inside the container. It is recreated and seeded with the synthetic demo data on
-# every start, so a redeploy resets the demo.
+# With SHETU_DATABASE_URL set (Neon) the data is kept; without it the data is a SQLite file inside the container.
+# Every start adds any missing synthetic demo data first.
 CMD ["sh", "-c", "python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
