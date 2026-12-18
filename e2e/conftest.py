@@ -12,9 +12,10 @@
 
 from __future__ import annotations
 
-import socket
-
 import os
+import shutil
+import signal
+import socket
 import subprocess
 import sys
 import time
@@ -54,7 +55,7 @@ def _wait_for_http(url: str, timeout: float = 25.0) -> None:
     raise TimeoutError(f"Timed out waiting for {url} (last error: {last_err})")
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
     """Start backend (on a fresh seeded DB) and Vite frontend for the E2E session."""
     if os.environ.get("SHETU_E2E_URL"):
@@ -67,6 +68,8 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
     backend_env = {
         **os.environ,
         "SHETU_DATABASE_URL": f"sqlite:///{db_path}",
+        "SHETU_AI_MODE": "replay",
+        "GROQ_API_KEY": "",
     }
 
     subprocess.run(
@@ -79,32 +82,52 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
     _assert_port_free(8000)
     _assert_port_free(5173)
 
-    backend_proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
-        cwd=str(BACKEND_DIR),
-        env=backend_env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    frontend_proc = subprocess.Popen(
-        ["npm", "run", "dev", "--", "--host", "localhost", "--port", "5173", "--strictPort"],
-        cwd=str(FRONTEND_DIR),
-        env=os.environ.copy(),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-
+    # On Windows "npm" is really npm.cmd, which CreateProcess cannot find by the bare name.
+    npm = shutil.which("npm") or "npm"
+    started: list[subprocess.Popen] = []
     try:
+        backend_proc = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
+            cwd=str(BACKEND_DIR),
+            env=backend_env,
+            stdout=subprocess.DEVNULL,  # nobody reads the pipe; a full pipe freezes the server
+            stderr=subprocess.DEVNULL,
+            start_new_session=(os.name != "nt"),
+        )
+        started.append(backend_proc)
+        frontend_proc = subprocess.Popen(
+            [npm, "run", "dev", "--", "--host", "localhost", "--port", "5173", "--strictPort"],
+            cwd=str(FRONTEND_DIR),
+            env=os.environ.copy(),
+            stdout=subprocess.DEVNULL,  # nobody reads the pipe; a full pipe freezes the server
+            stderr=subprocess.DEVNULL,
+            start_new_session=(os.name != "nt"),
+        )
+        started.append(frontend_proc)
         _wait_for_http("http://127.0.0.1:8000/healthz", timeout=20.0)
         _wait_for_http(f"{BASE_URL}/healthz", timeout=25.0)
         yield BASE_URL
     finally:
-        for proc in (frontend_proc, backend_proc):
-            proc.terminate()
-            try:
-                proc.wait(timeout=5.0)
-            except subprocess.TimeoutExpired:
-                proc.kill()
+        for proc in reversed(started):
+            if os.name == "nt":
+                # terminate() would stop only the launcher; /T stops the whole tree (uvicorn child, node).
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+                try:
+                    proc.wait(timeout=5.0)
+                except subprocess.TimeoutExpired:
+                    pass
+            else:
+                try:
+                    os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+                except ProcessLookupError:
+                    continue
+                try:
+                    proc.wait(timeout=5.0)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
 
 
 @pytest.fixture
