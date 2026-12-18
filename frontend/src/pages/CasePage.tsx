@@ -38,6 +38,9 @@ import { formatDate, inclusiveDays, plural, weeksFor } from "../format";
 import { useSession, useSignedInUser } from "../session";
 import { currentStage, stagesFor } from "../stages";
 
+/** New duties for the Role Map: the whole list, or a function from the current list to the new one. */
+type DutiesUpdate = Duty[] | ((current: Duty[]) => Duty[]);
+
 type Load = { status: "loading" } | { status: "loaded"; data: Case } | { status: "failed"; error: ApiError };
 
 /** Read the case named in the URL and draw it, or the matching error panel. */
@@ -84,7 +87,14 @@ export function CasePage() {
         if (caught instanceof ApiError && caught.status === 401) sessionExpired();
       });
   };
-  const setDuties = (duties: Duty[]) => setLoad({ status: "loaded", data: { ...load.data, duties } });
+  // AI NOTE: a functional update, so two answers that arrive close together both land. Reading
+  // `load.data` here would use the copy from the last drawing and drop the first answer.
+  const setDuties = (update: DutiesUpdate) =>
+    setLoad((current) =>
+      current.status === "loaded"
+        ? { status: "loaded", data: { ...current.data, duties: typeof update === "function" ? update(current.data.duties) : update } }
+        : current,
+    );
   return <CaseView data={load.data} user={user} onRefresh={refresh} onDuties={setDuties} />;
 }
 
@@ -156,7 +166,7 @@ function CaseView({
   data: Case;
   user: User;
   onRefresh: () => void;
-  onDuties: (duties: Duty[]) => void;
+  onDuties: (update: DutiesUpdate) => void;
 }) {
   const stages = stagesFor(data.stage);
   const [picked, setPicked] = useState<Stage | null>(null);
@@ -256,9 +266,9 @@ function RoleMap({
   isEmployee: boolean;
   isManager: boolean;
   locked: boolean;
-  onDuties: (duties: Duty[]) => void;
+  onDuties: (update: DutiesUpdate) => void;
 }) {
-  const replaceDuty = (updated: Duty) => onDuties(data.duties.map((d) => (d.id === updated.id ? updated : d)));
+  const replaceDuty = (updated: Duty) => onDuties((current) => current.map((d) => (d.id === updated.id ? updated : d)));
   const suggested = data.duties.filter((d) => d.evidence_type === "suggested").length;
   const confirmed = data.duties.filter((d) => d.confirmation === "confirmed").length;
   // Only a duty that is still waiting counts as "needs an answer"; a dismissed suggestion is settled.

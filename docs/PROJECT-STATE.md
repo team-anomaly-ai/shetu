@@ -42,7 +42,7 @@ The learning guide is online at https://team-anomaly-ai.github.io/shetu/ and in 
 
 | Board row | What | Who | Where |
 |---|---|---|---|
-| T14 | Overview page, People page, UI fixes; what Tonni will merge by Saturday night is not confirmed | Tonni | no pull request yet |
+| T14 | Overview page, People page, UI fixes (leave calendar not built) | Tonni | pull request `feature/t14-overview-people`, in review |
 | Sunday update | Outline of who shows what, the click-through order and what is not done | Maruf (each member checks their own row) | PR #67, open |
 | Cover contract | Decision 35 and `docs/API-CONTRACT.md` are still **not confirmed** by Tonni, Mahadi and Nazha | Tonni, Mahadi, Nazha | asked in a comment on PR #67 |
 

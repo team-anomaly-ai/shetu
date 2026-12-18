@@ -355,3 +355,13 @@ An automated browser test suite in `e2e/` (`conftest.py`, `test_user_flows.py`, 
 - *Does the AI decide who covers?* No. It suggests, the rules check, the manager approves.
 - *Does it look at workload?* The prompt gives it spare hours, but the recorded answers are fixed. The capacity rule (R4) is what actually checks hours.
 - *Is this live AI?* No. It is a labelled replay.
+
+## The Overview and People pages (board row T14, owner: Tonni)
+
+**Overview** (`frontend/src/pages/OverviewPage.tsx`, address `/overview`, manager and HR). It asks `GET /api/cases`, then `GET /api/cases/{id}` and `GET /api/cases/{id}/cover` for each case, and counts in code: leave cases, confirmed duties, questions waiting (suggested duties nobody has answered), plans approved. Below the counts is "Needs attention", one line per open decision, from the pure function `attentionFor`: suggested duties unanswered, confirmed duties without hours, no cover plan yet, a failing rule (its own sentence from the server), or a plan waiting for approval. Cases are in order of leave start, never by anyone's output. No AI is involved.
+
+**People** (`frontend/src/pages/PeoplePage.tsx`, `/people`). It shows `GET /api/people`: name, role and `duties_covered`, a plain count. The list is alphabetical on purpose (rules 6 and 12: no ranking, no workload view of a person).
+
+**Permissions.** The sidebar links show for managers and HR only, but that is not security: the server answers 403 to anyone else and the pages show "You cannot open ..." for it.
+
+**Questions an instructor may ask.** *Why is the list not sorted by duties held?* Because that would rank colleagues. *Where do the numbers come from?* Counted in the browser from the API replies; no number comes from the AI. *What if a case has many duties?* One request per case is fine for a handful; a summary route would be the next step.
