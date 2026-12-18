@@ -11,6 +11,8 @@ services:
       - key: SHETU_SECRET_KEY
         generateValue: true        # signs the session cookie
       - key: SHETU_AI_MODE
-        value: replay              # change to "live" in the dashboard to use Groq
+        sync: false                # "replay" or "live"; you type it in the Render dashboard
+      - key: SHETU_DATABASE_URL
+        sync: false                # the Neon connection string; you type it in the Render dashboard
       - key: GROQ_API_KEY
         sync: false                # you type it in the Render dashboard; it is never in git
