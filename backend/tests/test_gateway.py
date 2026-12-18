@@ -186,8 +186,9 @@ def test_mode_label_comes_from_the_adapter():
     assert result.mode == "live"
 
 
-def test_live_mode_is_refused_until_a_provider_exists(monkeypatch):
+def test_live_mode_is_refused_without_a_key(monkeypatch):
     monkeypatch.setenv(MODE_ENV_VAR, "live")
+    monkeypatch.setenv("GROQ_API_KEY", "")
     with pytest.raises(GatewayError) as caught:
         get_adapter()
     assert caught.value.code == "live_not_configured"

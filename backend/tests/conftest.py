@@ -14,6 +14,10 @@ import tempfile
 
 os.environ.setdefault("SHETU_DATABASE_URL", "sqlite:///" + os.path.join(tempfile.gettempdir(), "shetu-import-only.db"))
 
+# Tests never call a real model, even if a developer's backend/.env holds a key or says live.
+os.environ["SHETU_AI_MODE"] = "replay"
+os.environ["GROQ_API_KEY"] = ""
+
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 

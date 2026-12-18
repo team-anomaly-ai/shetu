@@ -12,6 +12,12 @@
 import os
 from dataclasses import dataclass, field
 
+from app.env_file import load_env_file
+
+# Read backend/.env (git-ignored) first, so the settings below and the AI key can come from it. Variables that
+# are already set in the real environment win over the file.
+load_env_file()
+
 DEV_SECRET = "dev-only-change-me"
 
 
