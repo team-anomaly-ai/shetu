@@ -112,3 +112,54 @@ class ExtractResult(BaseModel):
     mode: Literal["replay", "live"]
     next_question: str
     duties: list[DraftDuty]
+
+
+# ---------- cover proposal (T12) ----------
+# CONTRACT: docs/API-CONTRACT.md section 3, CoverDuty, Candidate, DraftAssignment, CoverProposal.
+
+
+class CoverDuty(BaseModel):
+    """A confirmed duty that needs an owner. The model sees `ref`, never a database id."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ref: str  # "D1", "D2", ...
+    title: str
+    hours_per_week: float | None = None  # None means unknown; only a person fills it in
+
+
+class Candidate(BaseModel):
+    """A colleague who could cover (never the employee on leave)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    person_id: str
+    name: str
+    spare_hours_per_week: float | None = None  # None means not asked yet
+
+
+class DraftAssignment(BaseModel):
+    """One proposed owner for one duty. The route sets dates and status, never the model."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    duty_ref: str
+    cover_person_id: str
+    rationale: str = Field(min_length=1, max_length=200)  # "rationale", not "reason": rule 5
+
+
+class CoverReply(BaseModel):
+    """Exactly what we ask the model to return. `mode` is absent so the model cannot set it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    assignments: list[DraftAssignment]
+
+
+class CoverProposal(BaseModel):
+    """What `propose_cover` returns to the cover route (Maruf, app/routes/cover.py)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["replay", "live"]
+    assignments: list[DraftAssignment]

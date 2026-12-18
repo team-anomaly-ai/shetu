@@ -335,3 +335,18 @@ An automated browser test suite in `e2e/` (`conftest.py` and `test_user_flows.py
 - *Why does the Approve button sometimes stay off?* The server says `can_approve: false` while any rule fails, and each failing rule names the person or duty and the week or day.
 - *Why does the page show "Recorded reply"?* A replay is never shown as live. No live model is connected yet.
 - *Why are the confirm buttons disabled after approval?* An approved plan is locked, so nothing changes under it. Changes during the leave belong to the Hold stage.
+
+---
+
+## Cover suggestions: `propose_cover` (Mahadi, board row T12)
+
+**What it does.** The manager presses "Propose cover". The gateway suggests one colleague for each confirmed duty, with one plain sentence (`rationale`). Nothing is approved: rules check the plan and only the manager approves.
+
+**How data flows.** `routes/cover.py` sends the confirmed duties (labelled `D1`, `D2`, never database ids) and the colleagues with their spare hours to `propose_cover` in `gateway.py`. It builds the prompt, asks the adapter, and checks the reply: the exact shape, every duty exactly once, and only people that were offered. Otherwise the whole reply is thrown away. The route then sets the dates.
+
+**Which part is AI.** Only the adapter call, and today it is a recording. `ReplayCoverAdapter` looks up each duty's title in `fixtures/cover/recorded_cover.json`. A title with no recording fails; it never makes one up.
+
+**Questions an instructor might ask.**
+- *Does the AI decide who covers?* No. It suggests, the rules check, the manager approves.
+- *Does it look at workload?* The prompt gives it spare hours, but the recorded answers are fixed. The capacity rule (R4) is what actually checks hours.
+- *Is this live AI?* No. It is a labelled replay.

@@ -1,0 +1,57 @@
+{
+  "label": "REPLAY FIXTURE (synthetic): hand-written cover suggestions, one per duty title. Not live model calls; they say nothing about model quality.",
+  "by_duty_title": {
+    "Monthly portfolio report": {
+      "cover_person_id": "u-tania",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Tuesday credit meeting": {
+      "cover_person_id": "u-rafiq",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Credit pre-meeting": {
+      "cover_person_id": "u-rafiq",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Quarter-end loan review": {
+      "cover_person_id": "u-imran",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Reconcile daily POS cash receipts against bank deposit slips": {
+      "cover_person_id": "u-tania",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Approve emergency courier dispatches for branch receipt rolls": {
+      "cover_person_id": "u-rafiq",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Prepare monthly branch petty-cash variance summary for regional audit": {
+      "cover_person_id": "u-imran",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Provision laptop accounts and VPN credentials for newly onboarded staff": {
+      "cover_person_id": "u-tania",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Verify Sunday morning server backup logs and send status update": {
+      "cover_person_id": "u-rafiq",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Revoke departing staff SSO and shared mailbox access during offboarding": {
+      "cover_person_id": "u-imran",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Verify vendor invoices against approved purchase orders": {
+      "cover_person_id": "u-tania",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Prepare monthly utility bill payment vouchers on the 25th": {
+      "cover_person_id": "u-rafiq",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    },
+    "Reconcile monthly bank charges and interest postings before ledger close": {
+      "cover_person_id": "u-imran",
+      "rationale": "A recorded example suggestion. The rules check the hours, and the manager decides."
+    }
+  }
+}

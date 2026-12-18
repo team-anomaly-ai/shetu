@@ -17,15 +17,25 @@
 import json
 import os
 
-from app.ai.adapters import ModelAdapter, ReplayAdapter
-from app.ai.prompts import build_prompts
-from app.ai.schemas import ExtractResult, GatewayError, JdLine, ModelReply, Turn
+from app.ai.adapters import ModelAdapter, ReplayAdapter, ReplayCoverAdapter
+from app.ai.prompts import build_cover_prompts, build_prompts
+from app.ai.schemas import (
+    Candidate,
+    CoverDuty,
+    CoverProposal,
+    CoverReply,
+    ExtractResult,
+    GatewayError,
+    JdLine,
+    ModelReply,
+    Turn,
+)
 
 # Environment variable that picks the adapter. Default is replay, so nothing calls a real model by accident.
 MODE_ENV_VAR = "SHETU_AI_MODE"
 
 
-def get_adapter() -> ModelAdapter:
+def get_adapter(replay: type = ReplayAdapter) -> ModelAdapter:
     """Pick the adapter from SHETU_AI_MODE ("replay" by default).
 
     Raises GatewayError("live_not_configured") for "live" and GatewayError("bad_mode") for anything
@@ -34,7 +44,7 @@ def get_adapter() -> ModelAdapter:
     """
     mode = os.environ.get(MODE_ENV_VAR, "replay").strip().lower()
     if mode == "replay":
-        return ReplayAdapter()
+        return replay()
     if mode == "live":
         # TODO(Mahadi, T3): return the hosted adapter here once the provider is chosen.
         raise GatewayError("live_not_configured", "No live model is configured yet. Use replay mode.")
@@ -119,3 +129,37 @@ def extract_duties(
     return ExtractResult(
         mode=chosen_adapter.mode, next_question=reply.next_question, duties=reply.duties
     )
+
+
+def propose_cover(
+    duties: list[CoverDuty], candidates: list[Candidate], *, adapter: ModelAdapter | None = None
+) -> CoverProposal:
+    """Ask the model (or replay fixture) who should hold each confirmed duty.
+
+    CONTRACT: `propose_cover` in docs/API-CONTRACT.md, section 3. Called by app/routes/cover.py
+    (Maruf), which sets the dates and status. Rules (Nazha) then check the plan, and only the
+    manager approves. `adapter` is for tests only.
+
+    Raises:
+        GatewayError: bad_input (no duties or no colleagues), an adapter problem, or invalid_reply
+        (wrong shape, a duty missing or repeated, an unknown duty or person).
+    """
+    if not duties or not candidates:
+        raise GatewayError("bad_input", "Cover needs at least one duty and one colleague.")
+
+    chosen = adapter if adapter is not None else get_adapter(replay=ReplayCoverAdapter)
+    system_prompt, user_prompt = build_cover_prompts(duties, candidates)
+    raw = chosen.complete(system_prompt, user_prompt)
+    try:
+        reply = CoverReply.model_validate(json.loads(_strip_code_fence(raw)))
+    except ValueError as error:
+        raise GatewayError("invalid_reply", "The model's reply did not match the required shape.") from error
+
+    # Exactly one owner per duty asked about, and only people we offered: otherwise throw it all away.
+    if sorted(a.duty_ref for a in reply.assignments) != sorted(d.ref for d in duties):
+        raise GatewayError("invalid_reply", "The reply does not give each duty exactly one owner.")
+    known_people = {c.person_id for c in candidates}
+    if any(a.cover_person_id not in known_people for a in reply.assignments):
+        raise GatewayError("invalid_reply", "The reply names a person who was not offered.")
+
+    return CoverProposal(mode=chosen.mode, assignments=reply.assignments)

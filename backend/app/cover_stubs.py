@@ -1,21 +1,16 @@
 # FILE:        backend/app/cover_stubs.py
-# PURPOSE:     Stand-ins for the cover rules R3, R4, R9 and for the AI's `propose_cover`, so the cover
-#              routes and screens can work end to end before the real parts are merged.
-# OWNER:       Maruf (stand-in only). Real owners: Nazha (rules, board row T13), Mahadi (propose_cover, T12)
+# PURPOSE:     Stand-ins for the cover rules R3, R4 and R9, so the cover routes and screens work before the
+#              real rules are merged.
+# OWNER:       Maruf (stand-in only). Real owner: Nazha (board row T13)
 # DEPENDS ON:  docs/API-CONTRACT.md, "Cover plan", "Finding" and the signatures under "Python signatures"
 # USED BY:     backend/app/routes/cover.py
-# STATUS:      STUB(T13) for check_coverage, check_capacity, may_approve; STUB(T12) for propose_cover.
-#              They follow the contract exactly, so replacing a stub is a change of one import in
-#              routes/cover.py. Delete this file when both real parts are merged.
+# STATUS:      STUB(T13) for check_coverage, check_capacity, may_approve. STUB(T12) is gone: `propose_cover`
+#              is real, in app/ai/gateway.py. They follow the contract exactly, so replacing a stub is a
+#              change of one import in routes/cover.py. Delete this file when the real rules are merged.
 # DATA:        Synthetic only. No reason for leave, no medical or family details, ever.
-# AI NOTE:     STUB(T12): `propose_cover` here is plain code, NOT an AI. It gives each duty to the
-#              colleague with the most spare hours left. It says mode = "replay" so it is never shown
-#              as live. The real one asks the model through the gateway (Mahadi) and must still return
-#              only a validated CoverProposal. Dates and hours are never decided by a model.
-#              STUB(T13): these rule functions are real logic, but Nazha owns the rules and may change
+# AI NOTE:     STUB(T13): these rule functions are real logic, but Nazha owns the rules and may change
 #              their messages and edge cases. Her tests replace mine.
 
-from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
@@ -153,54 +148,3 @@ def may_approve(user_id: str, manager_id: str) -> dict:
 
 
 # --------------------------------------------------------------------------- propose_cover (STUB T12)
-
-
-@dataclass
-class CoverDuty:
-    ref: str  # "D1", "D2": the model refers to duties by ref, never by id
-    title: str
-    hours_per_week: float | None  # None means unknown
-
-
-@dataclass
-class Candidate:
-    person_id: str
-    name: str
-    spare_hours_per_week: float | None  # None means not asked yet
-
-
-@dataclass
-class DraftAssignment:
-    duty_ref: str
-    cover_person_id: str
-    rationale: str
-
-
-@dataclass
-class CoverProposal:
-    mode: str  # "replay" | "live", set by the gateway; here always "replay"
-    assignments: list[DraftAssignment]
-
-
-def propose_cover(duties: list[CoverDuty], candidates: list[Candidate]) -> CoverProposal:
-    """STUB(T12): give each duty to the colleague with the most spare hours left. Not an AI.
-
-    Raises ValueError when there is nobody to ask. The real gateway version raises GatewayError.
-    """
-    if not candidates:
-        raise ValueError("no candidates")
-    remaining = {c.person_id: (c.spare_hours_per_week if c.spare_hours_per_week is not None else 0.0) for c in candidates}
-    by_id = {c.person_id: c for c in candidates}
-    drafts = []
-    for duty in sorted(duties, key=lambda d: -(d.hours_per_week or 0)):
-        best = max(candidates, key=lambda c: remaining[c.person_id])
-        hours = duty.hours_per_week or 0.0
-        remaining[best.person_id] -= hours
-        if by_id[best.person_id].spare_hours_per_week is None:
-            why = f"{best.name} has not given spare hours yet, so this is only a first suggestion."
-        else:
-            why = f"{best.name} had the most spare hours left ({by_id[best.person_id].spare_hours_per_week:g} a week)."
-        drafts.append(DraftAssignment(duty_ref=duty.ref, cover_person_id=best.person_id, rationale=why))
-    order = {d.ref: i for i, d in enumerate(duties)}
-    drafts.sort(key=lambda a: order[a.duty_ref])
-    return CoverProposal(mode="replay", assignments=drafts)

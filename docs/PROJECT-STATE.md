@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-12-17, after pull requests #2 to #45 (#40 is the Class 03 homework, later removed because the homework is about a separate app and lives in its own repository, #41 the Update 2 plan and the proposed cover contract, #43 the cover routes, #44 the presentation plan, #45 Nazha's GitHub teardown for the homework): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
+Last updated: 2026-12-18 (T12 put up for review), previously 2026-12-17, after pull requests #2 to #45 (#40 is the Class 03 homework, later removed because the homework is about a separate app and lives in its own repository, #41 the Update 2 plan and the proposed cover contract, #43 the cover routes, #44 the presentation plan, #45 Nazha's GitHub teardown for the homework): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
 
 ## Milestones
 
@@ -39,6 +39,7 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 | Board row | What | Who | Where |
 |---|---|---|---|
 | T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | built by Maruf for Tonni, in review |
+| T12 | `propose_cover` in the AI gateway, replacing the stand-in (replay only) | Mahadi | Issue #54, in review |
 
 ## Next up
 
