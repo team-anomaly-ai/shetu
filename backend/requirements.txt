@@ -6,3 +6,4 @@ uvicorn[standard]>=0.32
 sqlalchemy>=2.0.36
 pydantic>=2.9
 itsdangerous>=2.2      # signs the session cookie (used by Starlette's SessionMiddleware)
+psycopg[binary]>=3.2   # PostgreSQL driver, used only when SHETU_DATABASE_URL points at Postgres (hosted demo on Neon)
