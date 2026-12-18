@@ -1,6 +1,6 @@
 # Shetu, explained: the interactive learning guide
 
-Online: **https://tonni19.github.io/shetu/** (updated automatically a minute or two after a change to `docs/learn` is merged into `main`). Offline: open **`index.html`** in any browser (double-click it after you pull).
+Online: **https://team-anomaly-ai.github.io/shetu/** (updated automatically a minute or two after a change to `docs/learn` is merged into `main`). Offline: open **`index.html`** in any browser (double-click it after you pull).
 
 The online page is **public**, even though the repository is private. Never add student IDs, emails, keys or course material to this folder. It works offline, needs nothing installed, and saves your progress in your own browser only.
 
