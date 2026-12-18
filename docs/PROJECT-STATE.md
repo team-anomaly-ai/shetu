@@ -32,7 +32,7 @@ Last updated: 2026-12-18 (live Groq adapter added, replay stays the default; T13
 - **Interview, Cover and audit screens (T6 and T14 in part; Maruf for Tonni, in review):** the four-stage bridge (Map, Cover, Hold, Fit), the interview with confirm, dismiss and hours, the Cover tab (proposal, rules R3, R4 and R9, approval, spare hours) and the audit log. Replies are recordings and the cover proposal and rules are stand-ins; each screen says so. Not built: the overview, the People page, Hold and Fit.
 - **Cover plan routes (T11, Maruf; merged in #43; 115 tests after the review fixes):** cover, availability, assignment, approve, audit and people routes, with `propose_cover` (real, T12, replay only) and the rules R3, R4 and R9 (real, T13, `backend/app/rules/cover.py`, first written by Maruf on 2026-12-18 and handed to Nazha). The cover contract they follow is **proposed, not agreed**; Nazha has said she will not sign it off until the points in her review of #43 are answered (the fixes are in the review-fixes pull request). How it works: `docs/CODE-EXPLANATION.md`.
 
-The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/learn/index.html`. The full plan, slides and Excel draft are in `docs/planning/`.
+The learning guide is online at https://team-anomaly-ai.github.io/shetu/ and in `docs/learn/index.html`. The full plan, slides and Excel draft are in `docs/planning/`.
 
 ## In progress
 
