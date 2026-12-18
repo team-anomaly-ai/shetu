@@ -460,53 +460,45 @@ a {
 }
 
 .sidebar {
+  /* Crimson rail as on the live Congress app (its --sidebar #bf092f). */
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
   height: 100dvh;
-  padding: 12px;
-  border-right: 1px solid var(--line);
-  background: var(--sidebar);
+  padding: 16px 12px 0;
+  background: #bf092f;
+  color: #f9dfe4;
   overflow-y: auto;
+}
+
+.sidebar a:focus-visible,
+.sidebar button:focus-visible {
+  outline-color: #f8d9aa;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
+  gap: 12px;
+  height: 48px;
+  padding: 0 8px;
   border-radius: var(--radius-md);
-  color: var(--ink);
+  color: #fff;
   text-decoration: none;
 }
 
-.brand-tile {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  background: var(--crimson);
-}
-
 .brand-arch {
-  width: 22px;
+  flex: none;
+  width: 48px;
   height: auto;
 }
 
-.brand-text {
-  display: grid;
-  min-width: 0;
-  line-height: 1.25;
-}
-
 .brand-name {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .brand-bangla {
@@ -515,58 +507,60 @@ a {
   font-weight: 600;
 }
 
-.brand-sub {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.sidebar-label {
-  margin: 0 8px 4px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
+.sidebar .brand-bangla {
+  color: var(--rose);
 }
 
 .sidebar-nav {
   display: grid;
-  gap: 2px;
+  gap: 4px;
+  margin-top: 8px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
+  gap: 12px;
+  height: 44px;
   padding: 0 12px;
   border-radius: var(--radius-md);
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 500;
+  color: #fff5f4;
+  font-size: 15px;
+  font-weight: 600;
   text-decoration: none;
 }
 
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+}
+
 .nav-item:hover {
-  background: var(--sidebar-accent);
+  background: #a70829;
 }
 
 .nav-item.is-active {
-  background: var(--sidebar-accent);
-  color: var(--ink);
-  font-weight: 600;
+  background: #fff9ef;
+  color: #86132b;
+  font-weight: 700;
 }
 
-.nav-item.is-active svg {
-  color: var(--crimson);
+.sidebar-foot {
+  margin-top: auto;
+  margin-inline: -12px;
+}
+
+.sidebar-illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
 }
 
 .sidebar-note {
-  margin-top: auto;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 12px;
+  padding: 8px 16px;
+  color: #f9dfe4;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -579,20 +573,23 @@ a {
   align-items: center;
   gap: 6px;
   margin-bottom: 4px !important;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.sidebar-note-title svg {
-  color: var(--leaf);
+  color: #fff;
+  font-weight: 700;
 }
 
 .sidebar-account {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  margin-inline: -12px;
+  padding: 12px;
+  border-top: 1px solid #d54a66;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-account .avatar {
+  background: #fff9ef;
+  color: #86132b;
 }
 
 .account-text {
@@ -604,6 +601,7 @@ a {
 
 .account-name {
   overflow: hidden;
+  color: #fff;
   font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -611,8 +609,17 @@ a {
 }
 
 .account-role {
-  color: var(--muted);
+  color: #f9dfe4;
   font-size: 12px;
+}
+
+.sidebar .icon-button {
+  color: #fff;
+}
+
+.sidebar .icon-button:hover {
+  background: #a70829;
+  color: #fff;
 }
 
 .app-main {
@@ -1350,49 +1357,54 @@ a {
     gap: 4px 12px;
     height: auto;
     padding: 10px 16px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
     overflow: visible;
   }
 
   .sidebar-brand {
     grid-area: brand;
+    height: 40px;
     padding: 0;
   }
 
-  .brand-sub,
-  .sidebar-note,
-  .sidebar-label {
+  .brand-arch {
+    width: 40px;
+  }
+
+  .sidebar-foot {
     display: none;
   }
 
   .sidebar-account {
     grid-area: account;
-    padding-top: 0;
+    margin-inline: 0;
+    padding: 0;
     border-top: 0;
+    background: transparent;
   }
 
   .sidebar-nav {
     grid-area: nav;
     display: flex;
+    margin-top: 0;
     overflow-x: auto;
   }
 
   .nav-item {
-    min-height: 40px;
-    border-bottom: 2px solid transparent;
+    height: 44px;
     border-radius: 0;
-    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    color: #f9dfe4;
   }
 
   .nav-item:hover {
     background: transparent;
-    color: var(--ink);
+    color: #fff;
   }
 
   .nav-item.is-active {
-    border-bottom-color: var(--crimson);
+    border-bottom-color: #fff;
     background: transparent;
+    color: #fff;
   }
 
   .topbar {
