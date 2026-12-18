@@ -74,9 +74,13 @@ def seed(db: Session) -> None:
     for uid, name, role in USERS:
         if db.get(User, uid) is None:
             db.add(User(id=uid, name=name, role=role, password_hash=hash_password(DEMO_PASSWORD)))
+    # The session does not autoflush, and Postgres checks foreign keys (SQLite does not), so write
+    # each parent table before the rows that point at it.
+    db.flush()
     for cid, emp, mgr, start, end in CASES:
         if db.get(Case, cid) is None:
             db.add(Case(id=cid, employee_id=emp, manager_id=mgr, leave_start=start, leave_end=end, stage="map"))
+    db.flush()
     for did, cid, title, evidence, quote, line, conf, hours in DUTIES:
         if db.get(Duty, did) is None:
             db.add(
@@ -91,6 +95,7 @@ def seed(db: Session) -> None:
                     hours_per_week=hours,
                 )
             )
+    db.flush()
     # Spare hours a week the colleagues gave for case-1 (synthetic). The manager can change them.
     for person, hours in AVAILABILITY:
         if not db.scalars(select(Availability).where(Availability.case_id == "case-1", Availability.person_id == person)).first():
