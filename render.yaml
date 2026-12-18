@@ -1,0 +1,16 @@
+# Render blueprint for the hosted Shetu demo: one web service from the Dockerfile at the repository root.
+# Free plan: it sleeps after about 15 minutes without visits and takes up to a minute to wake.
+services:
+  - type: web
+    name: shetu
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: SHETU_SECRET_KEY
+        generateValue: true        # signs the session cookie
+      - key: SHETU_AI_MODE
+        value: replay              # change to "live" in the dashboard to use Groq
+      - key: GROQ_API_KEY
+        sync: false                # you type it in the Render dashboard; it is never in git

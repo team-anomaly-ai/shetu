@@ -12,6 +12,8 @@
 #              New routers are added in the "Routes" block below.
 
 import logging
+import os
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,6 +23,7 @@ from app import db as db_module
 from app.config import DEV_SECRET, settings
 from app.errors import register_error_handlers
 from app.routes import auth, cases, cover, health, interview
+from app.static_site import mount_frontend
 
 log = logging.getLogger("shetu")
 
@@ -56,6 +59,11 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(cases.router)
     app.include_router(interview.router)
     app.include_router(cover.router)
+
+    # A hosted demo serves the built React app from this same server (set SHETU_FRONTEND_DIR). Must come last.
+    frontend_dir = os.environ.get("SHETU_FRONTEND_DIR", "").strip()
+    if frontend_dir and not mount_frontend(app, Path(frontend_dir)):
+        log.warning("SHETU_FRONTEND_DIR is set but %s/index.html was not found.", frontend_dir)
     return app
 
 
