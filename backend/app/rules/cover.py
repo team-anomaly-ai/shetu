@@ -1,20 +1,21 @@
-# FILE:        backend/app/cover_stubs.py
-# PURPOSE:     Stand-ins for the cover rules R3, R4 and R9, so the cover routes and screens work before the
-#              real rules are merged.
-# OWNER:       Maruf (stand-in only). Real owner: Nazha (board row T13)
-# DEPENDS ON:  docs/API-CONTRACT.md, "Cover plan", "Finding" and the signatures under "Python signatures"
-# USED BY:     backend/app/routes/cover.py
-# STATUS:      STUB(T13) for check_coverage, check_capacity, may_approve. STUB(T12) is gone: `propose_cover`
-#              is real, in app/ai/gateway.py. They follow the contract exactly, so replacing a stub is a
-#              change of one import in routes/cover.py. Delete this file when the real rules are merged.
+# FILE:        backend/app/rules/cover.py
+# PURPOSE:     Rules R3 (every confirmed duty has an owner on every day of the leave), R4 (nobody carries more
+#              weekly hours than they said they can spare) and R9 (only the manager of the case approves).
+# OWNER:       Nazha (board row T13). First written by Maruf on 2026-12-18 because T13 had not started and the
+#              Sunday update needed real rules; Nazha reviews it and owns it from here.
+# DEPENDS ON:  docs/API-CONTRACT.md, "Cover plan", "Finding" and the signatures under "Python signatures".
+#              Nothing else: pure functions on dicts and dates, no database, no HTTP.
+# USED BY:     backend/app/routes/cover.py (Maruf, T11); backend/tests/test_cover.py and
+#              backend/tests/test_cover_rules.py
+# STATUS:      REAL
 # DATA:        Synthetic only. No reason for leave, no medical or family details, ever.
-# AI NOTE:     STUB(T13): these rule functions are real logic, but Nazha owns the rules and may change
-#              their messages and edge cases. Her tests replace mine.
+# AI NOTE:     Code decides dates, hours and who may approve, never the model (rule 3). Unknown stays
+#              unknown: a missing number makes a rule fail with a message; it is never guessed.
 
 from datetime import date, timedelta
 from typing import Any
 
-# --------------------------------------------------------------------------- the rules (STUB T13)
+# --------------------------------------------------------------------------- the rules
 
 
 def _day(d: date) -> str:
@@ -145,6 +146,3 @@ def may_approve(user_id: str, manager_id: str) -> dict:
     if user_id == manager_id:
         return _finding("R9", True, "The manager of this leave is approving.")
     return _finding("R9", False, "Only the manager of this leave can approve the plan.")
-
-
-# --------------------------------------------------------------------------- propose_cover (STUB T12)

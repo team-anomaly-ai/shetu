@@ -105,7 +105,7 @@ export function CoverPanel({
           actions={
             plan.mode !== null && (
               <Badge tone={plan.mode === "live" ? "leaf" : "gold"} testId="cover-mode">
-                {plan.mode === "live" ? "Live AI" : "Stand-in proposal (replay)"}
+                {plan.mode === "live" ? "Live AI" : "Recorded suggestion (replay)"}
               </Badge>
             )
           }
