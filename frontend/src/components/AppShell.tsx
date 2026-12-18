@@ -9,65 +9,68 @@
 // STATUS:      REAL
 // DATA:        Shows the signed-in person's name and role. Synthetic demo people only.
 // AI NOTE:     The layout follows the Congress build (shetu-congress, apps/web app-sidebar.tsx and the
-//              workspace layout). On a wide screen the sidebar is a column; below 1024px it becomes a
-//              brand row, an account row and a tab strip, so the name and Sign out stay visible on a
+//              workspace layout): a crimson sidebar with the bridge picture, as on the live Congress app.
+//              Only managers and HR see Overview and People (the server decides; this is not security).
+//              The picture is src/components/BridgeIllustration.tsx. On a wide screen the sidebar is a column; below 1024px it becomes a
+//              brand row, an account row and a tab strip (the picture and the note are hidden there), so the name and Sign out stay visible on a
 //              phone. The Selenium tests (e2e/, Nazha) rely on data-testid "signed-in-name" and
 //              "sign-out": keep both, and keep them visible at every width.
 
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation } from "react-router";
 
 import type { User } from "../api/types";
 import { ROLE_LABEL } from "../demoAccounts";
 import { useSession } from "../session";
 import { ArchLogo } from "./ArchLogo";
+import { BridgeIllustration } from "./BridgeIllustration";
 import { Icon } from "./Icon";
 import { Avatar } from "./ui";
 
 /** Draw the sidebar, the top bar and the current screen (through <Outlet />) for the signed-in `user`. */
 export function AppShell({ user }: { user: User }) {
   const { signOut } = useSession();
+  // "Leaves" stays lit on a case page, which sits under it. NavLink alone would light it everywhere.
+  const { pathname } = useLocation();
+  const leavesActive = pathname === "/" || pathname.startsWith("/cases");
 
   return (
     <div className="app">
       <aside className="sidebar">
         <NavLink to="/" className="sidebar-brand" aria-label="Shetu, all leave cases">
-          <span className="brand-tile">
-            <ArchLogo onDark className="brand-arch" />
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">
-              Shetu <span className="brand-bangla">সেতু</span>
-            </span>
-            <span className="brand-sub">Keeps a role intact through leave</span>
+          <ArchLogo onDark className="brand-arch" />
+          <span className="brand-name">
+            Shetu <span className="brand-bangla">সেতু</span>
           </span>
         </NavLink>
 
-        <nav className="sidebar-nav" aria-label="Main">
-          <p className="sidebar-label">Workspace</p>
-          <NavLink to="/" className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}>
+        <nav className="sidebar-nav" aria-label="Workspace">
+          {(user.role === "manager" || user.role === "hr") && (
+            <NavLink to="/overview" className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}>
+              <Icon name="layout-dashboard" />
+              <span>Overview</span>
+            </NavLink>
+          )}
+          <NavLink to="/" className={`nav-item${leavesActive ? " is-active" : ""}`}>
             <Icon name="calendar-range" />
-            <span>Leave cases</span>
+            <span>Leaves</span>
           </NavLink>
           {(user.role === "manager" || user.role === "hr") && (
-            <>
-              <NavLink to="/overview" className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}>
-                <Icon name="shield-check" />
-                <span>Overview</span>
-              </NavLink>
-              <NavLink to="/people" className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}>
-                <Icon name="file-text" />
-                <span>People</span>
-              </NavLink>
-            </>
+            <NavLink to="/people" className={({ isActive }) => `nav-item${isActive ? " is-active" : ""}`}>
+              <Icon name="users" />
+              <span>People</span>
+            </NavLink>
           )}
         </nav>
 
-        <div className="sidebar-note">
-          <p className="sidebar-note-title">
-            <Icon name="shield-check" size={14} />
-            How Shetu decides
-          </p>
-          <p>AI proposes, rules check, people decide. Shetu never asks why someone is away and never ranks people.</p>
+        <div className="sidebar-foot">
+          <BridgeIllustration className="sidebar-illustration" />
+          <div className="sidebar-note">
+            <p className="sidebar-note-title">
+              <Icon name="shield-check" size={16} />
+              How Shetu decides
+            </p>
+            <p>AI proposes, rules check, people decide. Shetu never asks why someone is away and never ranks people.</p>
+          </div>
         </div>
 
         <div className="sidebar-account">
