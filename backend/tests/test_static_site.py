@@ -45,7 +45,15 @@ def test_paths_cannot_leave_the_folder(tmp_path, monkeypatch):
         assert "SECRET" not in client.get(path).text
 
 
-def test_without_the_setting_nothing_is_mounted(tmp_path, monkeypatch):
+def test_without_the_setting_no_app_is_served(tmp_path, monkeypatch):
     monkeypatch.delenv("SHETU_FRONTEND_DIR", raising=False)
     client = TestClient(create_app(database_url=f"sqlite:///{tmp_path / 'y.db'}"))
-    assert client.get("/").status_code == 404
+    assert client.get("/cases/case-1").status_code == 404  # no React fallback; only the status page at "/"
+
+
+def test_api_alone_shows_a_status_page_at_the_root(tmp_path, monkeypatch):
+    monkeypatch.delenv("SHETU_FRONTEND_DIR", raising=False)
+    client = TestClient(create_app(database_url=f"sqlite:///{tmp_path / 'y.db'}"))
+    r = client.get("/")
+    assert r.status_code == 200 and "Shetu API" in r.text and "text/html" in r.headers["content-type"]
+    assert client.get("/nope").status_code == 404
