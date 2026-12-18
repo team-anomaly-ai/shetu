@@ -3,11 +3,11 @@
 #              (capacity) and R9 (only the manager approves) check it, and the manager approves. Also the
 #              audit log and the people list. "AI proposes, rules check, people decide."
 # OWNER:       Maruf (board row T11)
-# DEPENDS ON:  app/cover_stubs.py (STUB(T12) propose_cover, STUB(T13) R3, R4, R9); app/models.py;
+# DEPENDS ON:  app/ai/gateway.py (propose_cover, T12); app/cover_stubs.py (STUB(T13) R3, R4, R9); app/models.py;
 #              app/security.py; docs/API-CONTRACT.md ("Cover plan" and the cover routes, proposed T10)
 # USED BY:     the React Cover tab, overview and audit screens (Tonni, T14); backend/tests/test_cover.py
-# STATUS:      PARTIAL: the routes are real; the AI proposal and the rules are stand-ins (STUB(T12),
-#              STUB(T13)) until Mahadi's and Nazha's parts are merged. Replace the import below.
+# STATUS:      PARTIAL: the routes are real; propose_cover is real but replay only; the rules are stand-ins
+#              (STUB(T13)) until Nazha's part is merged. Replace the import below.
 # DATA:        Synthetic only. No reason for leave, no medical or family details, ever.
 # SECURITY:    Every route checks who is calling on the server. Only the manager of the case proposes,
 #              changes, records availability and approves (rule R9). The employee and HR may read.
@@ -23,14 +23,12 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.schemas import GatewayError
-from app.cover_stubs import (  # STUB(T12), STUB(T13): swap these imports for the real modules when merged
-    Candidate,
-    CoverDuty,
+from app.ai.gateway import propose_cover
+from app.ai.schemas import Candidate, CoverDuty, GatewayError
+from app.cover_stubs import (  # STUB(T13): swap this import for the rules module when merged
     check_capacity,
     check_coverage,
     may_approve,
-    propose_cover,
 )
 from app.db import get_db
 from app.errors import ApiError
@@ -175,7 +173,7 @@ def propose(case_id: str, user: User = Depends(current_user), db: Session = Depe
         proposal = propose_cover(
             [CoverDuty(ref=ref, title=d.title, hours_per_week=d.hours_per_week) for ref, d in refs.items()], candidates
         )
-    except GatewayError as error:  # the real propose_cover (T12) raises this; the stand-in never does
+    except GatewayError as error:  # raised by propose_cover (T12)
         status = 503 if error.code in ("live_not_configured", "bad_mode") else 502
         raise ApiError(status, error.code, error.detail) from error
 

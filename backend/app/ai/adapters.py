@@ -89,3 +89,39 @@ class ReplayAdapter:
         raise GatewayError(
             "replay_no_match", "No recorded reply fits this interview, so the replay cannot answer."
         )
+
+
+DEFAULT_COVER_FIXTURE = Path(__file__).parent / "fixtures" / "cover" / "recorded_cover.json"
+
+
+class ReplayCoverAdapter:
+    """Replay for `propose_cover`. Answers are recorded per duty title, not per request, because a
+    manager can have any subset of duties confirmed.
+
+    AI NOTE: a duty with no recorded answer fails with "replay_no_match". Never invent one.
+    The fixture is kept outside fixtures/replay/, which ReplayAdapter reads as interview replies.
+    """
+
+    mode: Literal["replay", "live"] = "replay"
+
+    def __init__(self, fixture_path: Path = DEFAULT_COVER_FIXTURE) -> None:
+        self._fixture_path = fixture_path
+
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        """Build the reply for the duties in `user_prompt` from the recorded answers.
+
+        Raises GatewayError("replay_unavailable") or GatewayError("replay_no_match").
+        """
+        try:
+            recorded = json.loads(self._fixture_path.read_text(encoding="utf-8"))["by_duty_title"]
+        except (OSError, ValueError, KeyError) as error:
+            raise GatewayError("replay_unavailable", "The recorded answers could not be read.") from error
+
+        assignments = []
+        for duty in json.loads(user_prompt)["duties"]:
+            if duty["title"] not in recorded:
+                raise GatewayError(
+                    "replay_no_match", "There is no recorded cover suggestion for one of these duties."
+                )
+            assignments.append({"duty_ref": duty["ref"], **recorded[duty["title"]]})
+        return json.dumps({"assignments": assignments}, ensure_ascii=False)
