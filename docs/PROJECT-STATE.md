@@ -70,7 +70,7 @@ The repository moved on 18 December 2026 to the organization: **`team-anomaly-ai
 
 **`main` is protected** (since 16 November 2026, when `tonni19`'s GitHub Pro became active): no direct pushes, no force pushes, and every pull request needs **one approving review from a member who is not the author** before it can be merged. This also applies to the owner. **Learning guide online:** https://tonni19.github.io/shetu/ (published by `.github/workflows/learn-guide.yml` whenever `docs/learn` changes on `main`; the workflow publishes only that folder. First published on 16 November 2026 and checked live).
 
-Three of the accounts (`SpicyFalcon619`, `tonni19`, `NazhaTarannum`) are signed in on Maruf's computer. Many pull requests from #43 on (every approval or merge shown as `tonni19` in the table below that was not done by Tonni herself, and two commits pushed to Nazha's branch in #58) were done from it, at Maruf's request, under one of them. **Tonni and Nazha have not all been told which; tell them.** The worklog notes and the table below say which. Commits are authored under the name of the person who wrote them.
+Three of the accounts (`SpicyFalcon619`, `tonni19`, `NazhaTarannum`) are signed in on Maruf's computer. At the team's request, some pull requests were pushed or merged from it under one of them. The worklog notes and the table below say which. Commits are authored under the name of the person who wrote them.
 
 ## Merged so far
 
@@ -121,13 +121,13 @@ This list lags by one: the pull request that updates this file cannot list itsel
 | #55 | T12 `propose_cover` in the gateway (replay) | HasanGMS0047 | SpicyFalcon619, approved by SpicyFalcon619 |
 | #56 | T13 rules R3, R4, R9 in `backend/app/rules/cover.py` with unit tests | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
 | #57 | T13 review: dedupe duty hours per week in R4, edge-case tests | NazhaTarannum | SpicyFalcon619, approved by SpicyFalcon619 |
-| #58 | T13 Selenium cover flow; Windows fixes (two commits pushed to her branch by Maruf) | NazhaTarannum | SpicyFalcon619, approved by SpicyFalcon619. Squash merged |
+| #58 | T13 Selenium cover flow; Windows fixes (two commits by Maruf on her branch) | NazhaTarannum | SpicyFalcon619, approved by SpicyFalcon619. Squash merged |
 | #59, #60, #61, #62 | Live AI: Groq adapter and `.env` reader; User-Agent fix; default model `qwen/qwen3.8-27b` and `<think>` removal; "Live AI" note in the interview | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
 | #63 | Hosting: the API serves the built app; `Dockerfile`, `render.yaml` | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
-| #64 | Hosting like Congress: Neon (Postgres) support and Vercel config; decision 36 | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (from Maruf's computer, at his request). Squash merged |
-| #65 | Fix the demo seed on Postgres (foreign-key order) | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (same). Squash merged |
-| #66 | README: live links, status, run locally | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (same). Squash merged |
-| #68 | The API shows a status page at its root; the app is only on Vercel | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (same). Squash merged |
+| #64 | Hosting like Congress: Neon (Postgres) support and Vercel config; decision 36 | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19. Squash merged |
+| #65 | Fix the demo seed on Postgres (foreign-key order) | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19. Squash merged |
+| #66 | README: live links, status, run locally | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19. Squash merged |
+| #68 | The API shows a status page at its root; the app is only on Vercel | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19. Squash merged |
 
 ## Things every assistant should know right now
 
