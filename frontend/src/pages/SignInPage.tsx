@@ -11,7 +11,8 @@
 //              gives the same error for both (so nobody can find out which accounts exist).
 // AI NOTE:     Layout follows the Congress build's sign-in (shetu-congress, apps/web sign-in/page.tsx):
 //              a crimson panel on the left (wide screens only) and the form on the right. The
-//              Selenium tests (e2e/, Nazha) use data-testid "demo-<userId>" and "sign-in-submit".
+//              The picture under the slogan is src/components/SignInScene.tsx (also from Congress).
+//              The Selenium tests (e2e/, Nazha) use data-testid "demo-<userId>" and "sign-in-submit".
 //              After signing in, the app returns to the page the person first asked for
 //              (location.state.from, set by SignedInLayout in src/App.tsx), or else opens their
 //              case list (GET /api/cases).
@@ -23,6 +24,7 @@ import { ApiError } from "../api/client";
 import type { LoginRequest } from "../api/types";
 import { ArchLogo } from "../components/ArchLogo";
 import { Icon } from "../components/Icon";
+import { SignInScene } from "../components/SignInScene";
 import { Avatar, ErrorNote } from "../components/ui";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, ROLE_LABEL } from "../demoAccounts";
 import { useSession } from "../session";
@@ -82,15 +84,17 @@ export function SignInPage() {
         </div>
         <div className="signin-aside-copy">
           <p className="signin-slogan">
-            Map the job. Hold the role. <span>Fit the return.</span>
+            Map the job. Hold the role. <span>Guard the return.</span>
           </p>
           <p className="signin-aside-text">
             Shetu keeps a job safe while its owner is on leave. It writes down the duties with their evidence, lets colleagues
             hold them, and helps the employee come back to a role that fits.
           </p>
         </div>
-        <ArchLogo onDark className="signin-aside-watermark" />
-        <p className="signin-aside-foot">Built for maternity leave. Works for any planned leave, and never asks why.</p>
+        <div className="signin-aside-bottom">
+          <SignInScene />
+          <p className="signin-aside-foot">Built for maternity leave. Works for any planned leave, and never asks why.</p>
+        </div>
       </aside>
 
       <main className="signin-main" id="main">
