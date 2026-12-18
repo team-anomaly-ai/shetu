@@ -60,7 +60,14 @@ class GroqAdapter:
                 ],
             }
         ).encode("utf-8")
-        headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
+        # AI NOTE: a User-Agent is required. Without one, urllib sends "Python-urllib/3.x", which Groq's firewall
+        # answers with 403 even for a valid key.
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "shetu-lab/1.0",
+        }
         try:
             raw = self._transport(GROQ_URL, headers, body, TIMEOUT_SECONDS)
         except urllib.error.HTTPError as error:
