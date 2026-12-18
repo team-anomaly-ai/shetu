@@ -4,8 +4,8 @@
 # DEPENDS ON:  docs/API-CONTRACT.md (section 3, extract_duties); backend/app/ai/prompts.py,
 #              backend/app/ai/adapters.py, backend/app/ai/schemas.py.
 # USED BY:     backend/app/routes/interview.py (Maruf, T5, not merged yet); backend/tests/test_gateway.py
-# STATUS:      PARTIAL: works in replay mode only. SHETU_AI_MODE=live raises GatewayError until a hosted
-#              adapter exists (provider not chosen).
+# STATUS:      REAL in replay mode. SHETU_AI_MODE=live uses the Groq adapter (app/ai/live.py) when
+#              GROQ_API_KEY is set, and raises live_not_configured when it is not.
 # DATA:        Synthetic only. No reason for leave, no medical or family details, ever.
 # AI NOTE:     AGENTS.md rule 10: this is the only module the app calls to reach a model, and every reply
 #              is validated against a Pydantic schema before anyone sees it. Raw model text is never
@@ -18,6 +18,7 @@ import json
 import os
 
 from app.ai.adapters import ModelAdapter, ReplayAdapter, ReplayCoverAdapter
+from app.ai.live import DEFAULT_MODEL, GroqAdapter
 from app.ai.prompts import build_cover_prompts, build_prompts
 from app.ai.schemas import (
     Candidate,
@@ -38,16 +39,18 @@ MODE_ENV_VAR = "SHETU_AI_MODE"
 def get_adapter(replay: type = ReplayAdapter) -> ModelAdapter:
     """Pick the adapter from SHETU_AI_MODE ("replay" by default).
 
-    Raises GatewayError("live_not_configured") for "live" and GatewayError("bad_mode") for anything
-    else. We refuse to quietly fall back to replay when live was asked for: that would let a recorded
+    Raises GatewayError("live_not_configured") for "live" when GROQ_API_KEY is not set, and
+    GatewayError("bad_mode") for anything else. We refuse to quietly fall back to replay when live was asked for: that would let a recorded
     answer be shown as a live one.
     """
     mode = os.environ.get(MODE_ENV_VAR, "replay").strip().lower()
     if mode == "replay":
         return replay()
     if mode == "live":
-        # TODO(Mahadi, T3): return the hosted adapter here once the provider is chosen.
-        raise GatewayError("live_not_configured", "No live model is configured yet. Use replay mode.")
+        key = os.environ.get("GROQ_API_KEY", "").strip()
+        if not key:
+            raise GatewayError("live_not_configured", "No live model is configured yet. Use replay mode.")
+        return GroqAdapter(key, os.environ.get("SHETU_GROQ_MODEL", DEFAULT_MODEL))
     raise GatewayError("bad_mode", f"{MODE_ENV_VAR} must be 'replay' or 'live'.")
 
 
