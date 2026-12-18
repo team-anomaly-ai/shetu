@@ -5,7 +5,7 @@
 - Date: 2026-12-18
 
 ## What I did
-Added `e2e/test_cover_flow.py` (`test_full_cover_plan_flow_rules_lock_and_audit`) and updated `e2e/conftest.py` to isolate backend/frontend servers per test module with POSIX process-group cleanup (`start_new_session=True`, `os.killpg`).
+Added `e2e/test_cover_flow.py` (`test_full_cover_plan_flow_rules_lock_and_audit`) and updated `e2e/conftest.py` to isolate backend/frontend servers per test module (forcing `SHETU_AI_MODE=replay` and `GROQ_API_KEY=""` so `backend/.env` cannot interfere), using `terminate()`/`kill()` on Windows and process-group cleanup (`start_new_session`, `os.killpg`) on macOS/Linux.
 
 ## Why
 Unit tests cover R3, R4, and R9 directly, and T9 covers sign-in, Role Map viewing, 403/404 panels, and sign-out, but nothing tested the full browser flow from employee duty confirmation through cover proposal (replay), rule failures and fixes, approval locking, audit logging, and HR read-only access. Switching `app_servers` from `session` to `module` scope keeps `test_cover_flow.py` moving `case-1` to `hold` from breaking `test_user_flows.py`.
@@ -31,7 +31,7 @@ During test runs, three real issues were resolved in the test helpers:
 
 ## Not finished / known problems
 - Replay only: cover suggestions come from `backend/app/ai/fixtures/cover/recorded_cover.json`; this tests end-to-end plumbing and rules, not live model quality.
-- `start_new_session=True` / `os.killpg` in `e2e/conftest.py` targets macOS/Linux (Windows would need a different process-tree kill).
+- `e2e/conftest.py` guards process-group teardown behind `os.name != "nt"` (`terminate()`/`kill()` on Windows); verified locally on macOS, not yet run on Windows.
 - Two frontend issues spotted during E2E runs were flagged for Tonni and Maruf and left unchanged here: `scroll-margin-top` on `.bridge-tab` for the sticky `.topbar`, and a functional `setLoad(prev => ...)` updater for `replaceDuty` in `CasePage.tsx`.
 - PR #57 (T13 rules deduplication review + 8 extra unit tests) is tracked separately on `feature/t13-cover-rules-review`.
 

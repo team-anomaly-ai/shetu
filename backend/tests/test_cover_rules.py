@@ -114,3 +114,80 @@ def test_r9_the_manager_may_approve():
 def test_r9_anyone_else_may_not():
     f = may_approve("u-nusrat", "u-shirin")
     assert not f["ok"]
+
+
+def test_r3_unsorted_and_overlapping_spans_cover_the_leave():
+    parts = [
+        assign("a", "p2", date(2026, 6, 6), END),
+        assign("a", "p1", START, date(2026, 6, 8)),
+        assign("a", "p3", date(2026, 6, 2), date(2026, 6, 4)),
+    ]
+    assert check_coverage([duty("a")], parts, START, END)[0]["ok"]
+
+
+def test_r3_late_start_fails_on_leave_start():
+    f = check_coverage([duty("a")], [assign("a", "p1", date(2026, 6, 2), END)], START, END)[0]
+    assert not f["ok"] and f["first_uncovered_date"] == START
+
+
+def test_r4_non_monday_start_checks_containing_week():
+    leave_start, leave_end = date(2026, 6, 3), date(2026, 6, 9)
+    duties = [duty("a", 4), duty("b", 3)]
+    parts = [
+        assign("a", "p1", leave_start, leave_end),
+        assign("b", "p1", date(2026, 6, 8), leave_end),
+    ]
+    f = check_capacity(duties, parts, [{"person_id": "p1", "spare_hours_per_week": 6}], leave_start, leave_end)[0]
+    assert not f["ok"] and f["week_start"] == date(2026, 6, 8)
+
+
+def test_r4_split_rows_for_same_duty_in_one_week_count_once():
+    parts = [
+        assign("a", "p1", START, date(2026, 6, 3)),
+        assign("a", "p1", date(2026, 6, 4), END),
+    ]
+    f = check_capacity([duty("a", 4)], parts, [{"person_id": "p1", "spare_hours_per_week": 4}], START, END)[0]
+    assert f["ok"]
+
+
+def test_r4_exact_spare_hours_and_zero_spare_boundaries():
+    exact = check_capacity([duty("a", 6)], [assign("a", "p1")], [{"person_id": "p1", "spare_hours_per_week": 6}], START, END)[0]
+    zero_ok = check_capacity([duty("a", 0)], [assign("a", "p1")], [{"person_id": "p1", "spare_hours_per_week": 0}], START, END)[0]
+    zero_over = check_capacity([duty("a", 1)], [assign("a", "p1")], [{"person_id": "p1", "spare_hours_per_week": 0}], START, END)[0]
+    assert exact["ok"] and zero_ok["ok"]
+    assert not zero_over["ok"] and zero_over["week_start"] == START
+
+
+def test_r4_assignment_to_pending_duty_fails_and_is_not_counted():
+    duties = [duty("a", 4), duty("b", 5, confirmation="pending")]
+    parts = [assign("a", "p1"), assign("b", "p1")]
+    findings = check_capacity(duties, parts, [{"person_id": "p1", "spare_hours_per_week": 6}], START, END)
+    stale = [f for f in findings if f["duty_id"] == "b"]
+    assert len(stale) == 1 and not stale[0]["ok"]
+    assert [f for f in findings if f["person_id"] == "p1" and f["ok"]]
+
+
+def test_r4_multiple_people_reported_separately():
+    duties = [duty("a", 4), duty("b", 5)]
+    parts = [assign("a", "p1"), assign("b", "p2")]
+    availability = [
+        {"person_id": "p1", "spare_hours_per_week": 6},
+        {"person_id": "p2", "spare_hours_per_week": 3},
+    ]
+    by_person = {f["person_id"]: f for f in check_capacity(duties, parts, availability, START, END)}
+    assert by_person["p1"]["ok"]
+    assert not by_person["p2"]["ok"] and by_person["p2"]["week_start"] == START
+
+
+def test_finding_dicts_match_contract_keys():
+    expected = {"rule", "ok", "message", "duty_id", "person_id", "first_uncovered_date", "week_start"}
+    samples = [
+        check_coverage([duty("a")], [assign("a", "p1")], START, END)[0],
+        check_coverage([duty("a")], [], START, END)[0],
+        check_capacity([duty("a", 4)], [assign("a", "p1")], [{"person_id": "p1", "spare_hours_per_week": 6}], START, END)[0],
+        check_capacity([duty("a", 7)], [assign("a", "p1")], [{"person_id": "p1", "spare_hours_per_week": 6}], START, END)[0],
+        may_approve("u-shirin", "u-shirin"),
+        may_approve("u-nusrat", "u-shirin"),
+    ]
+    for finding in samples:
+        assert set(finding.keys()) == expected

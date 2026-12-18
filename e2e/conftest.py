@@ -67,6 +67,8 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
     backend_env = {
         **os.environ,
         "SHETU_DATABASE_URL": f"sqlite:///{db_path}",
+        "SHETU_AI_MODE": "replay",
+        "GROQ_API_KEY": "",
     }
 
     subprocess.run(
@@ -85,7 +87,7 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
         env=backend_env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        start_new_session=True,
+        start_new_session=(os.name != "nt"),
     )
     frontend_proc = subprocess.Popen(
         ["npm", "run", "dev", "--", "--host", "localhost", "--port", "5173", "--strictPort"],
@@ -93,7 +95,7 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
         env=os.environ.copy(),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        start_new_session=True,
+        start_new_session=(os.name != "nt"),
     )
 
     try:
@@ -102,17 +104,24 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
         yield BASE_URL
     finally:
         for proc in (frontend_proc, backend_proc):
-            try:
-                os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
-            except ProcessLookupError:
-                continue
-            try:
-                proc.wait(timeout=5.0)
-            except subprocess.TimeoutExpired:
+            if os.name == "nt":
+                proc.terminate()
                 try:
-                    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                    proc.wait(timeout=5.0)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+            else:
+                try:
+                    os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
                 except ProcessLookupError:
-                    pass
+                    continue
+                try:
+                    proc.wait(timeout=5.0)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
 
 
 @pytest.fixture

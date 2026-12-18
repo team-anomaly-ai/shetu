@@ -6,8 +6,8 @@
 // DEPENDS ON:  src/api/client.ts (answerInterview); src/api/types.ts (Turn, InterviewReply, Duty);
 //              src/session.tsx; src/components/ui.tsx
 // USED BY:     src/pages/CasePage.tsx (the Map tab, for the employee of the case only)
-// STATUS:      REAL, in replay mode: the gateway has no live model, so a reply is a recording and the
-//              panel says so. Only the recorded example answers get a reply; anything else is a clear
+// STATUS:      REAL. In replay mode a reply is a recording and the panel says so; with a live model (Groq,
+//              SHETU_AI_MODE=live) the badge and the note say Live AI. Only the recorded example answers get a reply; anything else is a clear
 //              "no recorded reply" message, never a made-up one.
 // DATA:        What the employee types is sent with every request and is NOT stored by the server; only
 //              duties that pass the rules are saved. The panel keeps the conversation in memory only.
@@ -118,8 +118,10 @@ export function InterviewPanel({ caseId, onReply }: { caseId: string; onReply: (
           </button>
         </div>
         <p className="muted interview-note">
-          No live AI model is connected yet. Replies come from recordings, so only the recorded example gets an answer. The server does not
-          keep what you type; it keeps only the duties that pass the rules.
+          {last?.mode === "live"
+            ? "A live AI model answers this interview. "
+            : "When no live model is switched on, replies come from recordings and only the recorded example gets an answer. "}
+          The server does not keep what you type; it keeps only the duties that pass the rules.
         </p>
         <ErrorNote message={error === null ? null : error.code === "replay_no_match" ? "There is no recorded reply for that answer. Use the recorded example answer." : error.detail} />
       </form>
