@@ -40,6 +40,17 @@ def test_complete_returns_the_text_and_sends_both_prompts():
     assert seen["body"]["response_format"] == {"type": "json_object"}
 
 
+def test_think_block_is_removed_from_the_reply():
+    raw = answer('<think>let me plan\nthe duties</think>{"ok": true}')
+    assert GroqAdapter("fake-key", transport=lambda *a: raw).complete("s", "u") == '{"ok": true}'
+
+
+def test_default_model_is_the_one_shetu_congress_uses():
+    from app.ai.live import DEFAULT_MODEL
+
+    assert DEFAULT_MODEL == "qwen/qwen3.8-27b"
+
+
 def test_http_error_becomes_live_unavailable_without_leaking_the_key():
     def transport(url, headers, body, timeout):
         raise urllib.error.HTTPError(url, 401, "no", {}, None)

@@ -13,6 +13,7 @@
 #              Raw model text is never put in an error message.
 
 import json
+import re
 import urllib.error
 import urllib.request
 from typing import Callable, Literal
@@ -20,7 +21,13 @@ from typing import Callable, Literal
 from app.ai.schemas import GatewayError
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+# The same Groq model the Shetu Congress app uses (team-anomaly-ai/shetu-congress, apps/api config).
+# The first default, llama-3.3-70b-versatile, answered 404 on 2026-12-18: it is no longer served.
+DEFAULT_MODEL = "qwen/qwen3.8-27b"
+
+# AI NOTE: Qwen3 models may write their reasoning in <think>...</think> before the answer. Remove it so the
+# gateway only sees the JSON.
+_THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 TIMEOUT_SECONDS = 30
 
 # A transport takes (url, headers, body bytes, timeout) and returns the response body bytes. Tests pass a fake.
@@ -78,6 +85,8 @@ class GroqAdapter:
             text = json.loads(raw)["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as error:
             raise GatewayError("live_bad_response", "The AI service sent an answer in an unexpected shape.") from error
+        if isinstance(text, str):
+            text = _THINK.sub("", text)
         if not isinstance(text, str) or not text.strip():
             raise GatewayError("live_bad_response", "The AI service sent an empty answer.")
         return text
