@@ -12,9 +12,9 @@
 
 from __future__ import annotations
 
-import socket
-
 import os
+import signal
+import socket
 import subprocess
 import sys
 import time
@@ -54,7 +54,7 @@ def _wait_for_http(url: str, timeout: float = 25.0) -> None:
     raise TimeoutError(f"Timed out waiting for {url} (last error: {last_err})")
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
     """Start backend (on a fresh seeded DB) and Vite frontend for the E2E session."""
     if os.environ.get("SHETU_E2E_URL"):
@@ -85,6 +85,7 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
         env=backend_env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
+        start_new_session=True,
     )
     frontend_proc = subprocess.Popen(
         ["npm", "run", "dev", "--", "--host", "localhost", "--port", "5173", "--strictPort"],
@@ -92,6 +93,7 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
         env=os.environ.copy(),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
+        start_new_session=True,
     )
 
     try:
@@ -100,11 +102,17 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
         yield BASE_URL
     finally:
         for proc in (frontend_proc, backend_proc):
-            proc.terminate()
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+            except ProcessLookupError:
+                continue
             try:
                 proc.wait(timeout=5.0)
             except subprocess.TimeoutExpired:
-                proc.kill()
+                try:
+                    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
 
 
 @pytest.fixture
