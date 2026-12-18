@@ -119,11 +119,12 @@ def check_capacity(
         over = None
         while week <= leave_end:
             week_end = week + timedelta(days=6)
-            hours = sum(
-                by_duty[a["duty_id"]]["hours_per_week"]
+            held_duty_ids = {
+                a["duty_id"]
                 for a in mine
                 if a["start_date"] <= week_end and a["end_date"] >= week
-            )
+            }
+            hours = sum(by_duty[duty_id]["hours_per_week"] for duty_id in held_duty_ids)
             if hours > spare[person]:
                 over = (week, hours)
                 break
