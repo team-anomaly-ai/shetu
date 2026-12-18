@@ -24,6 +24,7 @@ from app.config import DEV_SECRET, settings
 from app.errors import register_error_handlers
 from app.routes import auth, cases, cover, health, interview
 from app.static_site import mount_frontend
+from app.status_page import add_status_page
 
 log = logging.getLogger("shetu")
 
@@ -62,8 +63,11 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     # A hosted demo serves the built React app from this same server (set SHETU_FRONTEND_DIR). Must come last.
     frontend_dir = os.environ.get("SHETU_FRONTEND_DIR", "").strip()
-    if frontend_dir and not mount_frontend(app, Path(frontend_dir)):
+    mounted = bool(frontend_dir) and mount_frontend(app, Path(frontend_dir))
+    if frontend_dir and not mounted:
         log.warning("SHETU_FRONTEND_DIR is set but %s/index.html was not found.", frontend_dir)
+    if not mounted:
+        add_status_page(app)  # the API on its own: say what it is at the root address
     return app
 
 

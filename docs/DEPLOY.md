@@ -5,7 +5,7 @@ The same three services as Shetu Congress. Everything is synthetic data. Keys an
 | Part | Service | Why |
 |---|---|---|
 | Database | Neon (PostgreSQL) | keeps the demo data when the API sleeps or redeploys |
-| API | Render (Docker, free) | runs FastAPI from the `Dockerfile` at the repository root |
+| API | Render (Docker, free) | runs FastAPI from the `Dockerfile` at the repository root; its root address shows a status page, not the app |
 | App | Vercel | serves the React app and forwards `/api` to Render, so the browser sees one address |
 
 ## 1. Database: Neon
@@ -38,3 +38,7 @@ Save. Render restarts. A healthy start creates the tables and the demo data in N
 - Anyone with the link can sign in with the demo accounts (password `shetu-demo`). Never put real data in it.
 - With `live`, strangers can spend your free Groq quota. Keep `replay` unless you are presenting.
 - Not yet tried against a real Neon database: if the API fails to start, copy the Render log to Maruf.
+
+## Serving the app from the API too (optional)
+
+The API can also serve the built React app from one address: run `npm run build` in `frontend/`, and set `SHETU_FRONTEND_DIR` to the `dist` folder. The hosted demo does not do this; the app is on Vercel.
