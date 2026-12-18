@@ -285,17 +285,22 @@ Only step 3 is AI (and today even that is a recording). Steps 1, 2, 4, 5, 6 and 
 
 ---
 
-## Selenium end-to-end browser tests (`e2e/`, T9)
+## Selenium end-to-end browser tests (`e2e/`, T9 and T13)
 
 **Author:** Nazha Tarannum Roza
 
 ### What it is
-An automated browser test suite in `e2e/` (`conftest.py` and `test_user_flows.py`) that drives real Google Chrome through the React frontend (`http://localhost:5173`) and FastAPI backend (`http://127.0.0.1:8000`) on a fresh seeded SQLite database.
+An automated browser test suite in `e2e/` (`conftest.py`, `test_user_flows.py`, and `test_cover_flow.py`) that drives real Google Chrome through the React frontend (`http://localhost:5173`) and FastAPI backend (`http://127.0.0.1:8000`) on a fresh seeded SQLite database.
 
 ### How it works
 1. `app_servers` in `e2e/conftest.py` runs `python -m app.seed` against a temporary SQLite file so tests never touch `backend/shetu.db`, then starts Uvicorn and Vite and polls `/healthz` until both respond.
 2. Each test receives a fresh Chrome instance (`driver` fixture) with clean cookies and clicks the real UI elements via Tonni's `data-testid` hooks (`demo-u-nusrat`, `case-card-case-1`, `case-page`, `duty-duty-1`, `case-forbidden`, `sign-out`).
 3. `pytest.ini` keeps `testpaths = backend/tests eval`, so fast unit/eval tests run without Chrome while `python -m pytest e2e -v` runs the full browser suite.
+
+### Update 2026-12-18: cover flow (T13)
+- `e2e/conftest.py` now scopes `app_servers` to `module` instead of `session` and stops both servers by process group (`start_new_session=True`, `os.killpg`, macOS/Linux only). Because `test_cover_flow.py` advances `case-1` from `map` to `hold`, each test module gets a fresh seeded SQLite file and Vite reliably frees port `5173`.
+- `e2e/test_cover_flow.py` exercises the whole cover flow in Chrome with recorded replay suggestions (`recorded_cover.json`): employee confirmation and hidden manager controls, `Recorded suggestion (replay)` badge, R3 passing and R4 failing on unknown hours, entering weekly hours (`4` and `3`), reassigning `duty-2` to `u-tania` (`7 > 6` spare) to trigger R4 overload, updating spare hours to `7` (exact boundary), approving and locking the plan with all 6 audit log entries, and HR read-only access on `hold`/Cover/audit without approval controls (R9).
+- Helpers scroll elements clear of the sticky `.topbar` (`block: 'center', behavior: 'instant'`), wait for duty `PATCH` completion via `performance.getEntriesByType('resource')` and button re-enabling before clicking the next duty, and ignore `StaleElementReferenceException` while React swaps `finding-R4` rows.
 
 ## The cover plan routes (board row T11, owner: Maruf; proposed, depends on the T10 contract)
 
