@@ -40,6 +40,7 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 |---|---|---|---|
 | T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | built by Maruf for Tonni, in review |
 | T12 | `propose_cover` in the AI gateway, replacing the stand-in (replay only) | Mahadi | Issue #54, in review |
+| T13 | Rules R3, R4, R9 review and Selenium cover flow | Nazha | Rules review in PR #57; Selenium cover flow in review on `feature/t13-selenium-cover` |
 
 ## Next up
 
