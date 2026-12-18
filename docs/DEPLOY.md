@@ -28,7 +28,7 @@ Save. Render restarts. A healthy start creates the tables and the demo data in N
 
 ## 3. App: Vercel
 
-1. At vercel.com choose **Add New, Project** and import `tonni19/shetu`.
+1. At vercel.com choose **Add New, Project** and import `team-anomaly-ai/shetu`.
 2. **Root Directory:** `frontend`. Framework: Vite (it detects it). Build command `npm run build`, output `dist`.
 3. Deploy. `frontend/vercel.json` forwards `/api` to the Render address written in it. If your Render address is different, change `destination` in that file.
 
