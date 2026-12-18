@@ -35,6 +35,7 @@ def test_complete_returns_the_text_and_sends_both_prompts():
     assert adapter.mode == "live"
     assert seen["url"] == GROQ_URL
     assert seen["headers"]["Authorization"] == "Bearer fake-key"
+    assert seen["headers"]["User-Agent"] and "urllib" not in seen["headers"]["User-Agent"]
     assert [m["role"] for m in seen["body"]["messages"]] == ["system", "user"]
     assert seen["body"]["response_format"] == {"type": "json_object"}
 
