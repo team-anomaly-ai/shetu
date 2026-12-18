@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import signal
 import socket
 import subprocess
@@ -81,35 +82,40 @@ def app_servers(tmp_path_factory: pytest.TempPathFactory) -> str:
     _assert_port_free(8000)
     _assert_port_free(5173)
 
-    backend_proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
-        cwd=str(BACKEND_DIR),
-        env=backend_env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        start_new_session=(os.name != "nt"),
-    )
-    frontend_proc = subprocess.Popen(
-        ["npm", "run", "dev", "--", "--host", "localhost", "--port", "5173", "--strictPort"],
-        cwd=str(FRONTEND_DIR),
-        env=os.environ.copy(),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        start_new_session=(os.name != "nt"),
-    )
-
+    # On Windows "npm" is really npm.cmd, which CreateProcess cannot find by the bare name.
+    npm = shutil.which("npm") or "npm"
+    started: list[subprocess.Popen] = []
     try:
+        backend_proc = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
+            cwd=str(BACKEND_DIR),
+            env=backend_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            start_new_session=(os.name != "nt"),
+        )
+        started.append(backend_proc)
+        frontend_proc = subprocess.Popen(
+            [npm, "run", "dev", "--", "--host", "localhost", "--port", "5173", "--strictPort"],
+            cwd=str(FRONTEND_DIR),
+            env=os.environ.copy(),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            start_new_session=(os.name != "nt"),
+        )
+        started.append(frontend_proc)
         _wait_for_http("http://127.0.0.1:8000/healthz", timeout=20.0)
         _wait_for_http(f"{BASE_URL}/healthz", timeout=25.0)
         yield BASE_URL
     finally:
-        for proc in (frontend_proc, backend_proc):
+        for proc in reversed(started):
             if os.name == "nt":
-                proc.terminate()
+                # terminate() would stop only the launcher; /T stops the whole tree (uvicorn child, node).
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
                 try:
                     proc.wait(timeout=5.0)
                 except subprocess.TimeoutExpired:
-                    proc.kill()
+                    pass
             else:
                 try:
                     os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
