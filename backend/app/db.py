@@ -19,6 +19,18 @@ class Base(DeclarativeBase):
     """Parent class of every table in app/models.py."""
 
 
+def normalize_url(url: str) -> str:
+    """Make a hosted Postgres address usable by SQLAlchemy with the psycopg driver.
+
+    Neon and Render hand out `postgresql://...` (or the older `postgres://...`). SQLAlchemy needs the driver
+    named in the scheme, so those become `postgresql+psycopg://...`. SQLite and already-named URLs are unchanged.
+    """
+    for old in ("postgres://", "postgresql://"):
+        if url.startswith(old):
+            return "postgresql+psycopg://" + url[len(old):]
+    return url
+
+
 def make_engine(url: str) -> Engine:
     """Create the database engine.
 
@@ -26,8 +38,12 @@ def make_engine(url: str) -> Engine:
     different thread from the one that opened the connection. It is safe here because every
     request uses its own session.
     """
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(url, connect_args=connect_args)
+    url = normalize_url(url)
+    if url.startswith("sqlite"):
+        return create_engine(url, connect_args={"check_same_thread": False})
+    # Postgres (hosted): pre-ping drops connections the host closed while the free service slept. No prepared
+    # statements, because Neon's pooled address (pgbouncer) does not allow them.
+    return create_engine(url, pool_pre_ping=True, connect_args={"prepare_threshold": None})
 
 
 # Filled in by app/main.py when the app is created (and by tests with a temporary database).

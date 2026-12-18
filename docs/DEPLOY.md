@@ -1,17 +1,40 @@
-# Hosting the demo (Render)
+# Hosting the demo: Render (API), Vercel (app), Neon (database)
 
-One web service serves both the React app and the API, so there is one address and no CORS. Everything here is synthetic data.
+The same three services as Shetu Congress. Everything is synthetic data. Keys and connection strings go only into each service's settings, never into git or a chat.
 
-## Deploy
+| Part | Service | Why |
+|---|---|---|
+| Database | Neon (PostgreSQL) | keeps the demo data when the API sleeps or redeploys |
+| API | Render (Docker, free) | runs FastAPI from the `Dockerfile` at the repository root |
+| App | Vercel | serves the React app and forwards `/api` to Render, so the browser sees one address |
 
-1. Sign in at render.com (GitHub works).
-2. **New, Blueprint** (or **New, Web Service**), then paste the public repository URL `https://github.com/tonni19/shetu` and connect it. Render reads `render.yaml` and the `Dockerfile`.
-3. When it asks for `GROQ_API_KEY`, leave it empty for a replay-only demo, or paste your own key to use live AI (then set `SHETU_AI_MODE` to `live` in the service's Environment tab).
-4. Deploy. Wait for "Live". Open the address, sign in with a demo account (password `shetu-demo`, listed in `backend/README.md`).
+## 1. Database: Neon
+
+1. At neon.tech sign in, create a project `shetu-lab`, region Singapore.
+2. Open **Connect**, keep the **pooled** connection on, choose **Show password**, copy the full connection string (starts with `postgresql://`).
+
+## 2. API: Render
+
+In the `shetu` web service, open **Environment** and set:
+
+| Name | Value |
+|---|---|
+| `SHETU_DATABASE_URL` | the Neon connection string |
+| `SHETU_SECRET_KEY` | any long random text (Render can generate it) |
+| `SHETU_AI_MODE` | `replay`, or `live` to use Groq |
+| `GROQ_API_KEY` | your own Groq key (only for `live`) |
+
+Save. Render restarts. A healthy start creates the tables and the demo data in Neon. Check `https://<your-service>.onrender.com/healthz`.
+
+## 3. App: Vercel
+
+1. At vercel.com choose **Add New, Project** and import `tonni19/shetu`.
+2. **Root Directory:** `frontend`. Framework: Vite (it detects it). Build command `npm run build`, output `dist`.
+3. Deploy. `frontend/vercel.json` forwards `/api` to the Render address written in it. If your Render address is different, change `destination` in that file.
 
 ## Know before you show it
 
-- The free instance sleeps after about 15 minutes without visits and takes up to a minute to wake. Open the address a few minutes before you present.
-- The database is a SQLite file inside the container. It is recreated and re-seeded on every start, so changes made in the demo disappear when the service restarts or redeploys.
-- Anyone with the link can sign in with the demo accounts. Do not put real data in it. With live AI on, strangers can spend your free Groq quota, so keep it on replay unless you are presenting.
-- Keys go only into Render's Environment tab. Never commit them.
+- Render's free instance sleeps after about 15 minutes without visits and takes up to a minute to wake. Open the app a few minutes early.
+- Anyone with the link can sign in with the demo accounts (password `shetu-demo`). Never put real data in it.
+- With `live`, strangers can spend your free Groq quota. Keep `replay` unless you are presenting.
+- Not yet tried against a real Neon database: if the API fails to start, copy the Render log to Maruf.
