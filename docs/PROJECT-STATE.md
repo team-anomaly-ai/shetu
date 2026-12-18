@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-12-18 (T13 Selenium cover flow in review on `feature/t13-selenium-cover`, PR #58; live Groq adapter added, replay stays the default; T13 rules review in PR #57; T13 rules merged in #56; T12 merged in #55), previously 2026-12-17, after pull requests #2 to #45 (#40 is the Class 03 homework, later removed because the homework is about a separate app and lives in its own repository, #41 the Update 2 plan and the proposed cover contract, #43 the cover routes, #44 the presentation plan, #45 Nazha's GitHub teardown for the homework): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
+Last updated: 2026-12-18 (late: the app is hosted online, Vercel app + Render API + Neon database, live Groq AI in the interview; the repository moved to `team-anomaly-ai/shetu`; pull requests #46 to #68 merged except #67, the Sunday outline, still open; T12, T13 rules and the Selenium cover flow merged; README rewritten), previously 2026-12-17, after pull requests #2 to #45 (#40 is the Class 03 homework, later removed because the homework is about a separate app and lives in its own repository, #41 the Update 2 plan and the proposed cover contract, #43 the cover routes, #44 the presentation plan, #45 Nazha's GitHub teardown for the homework): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
 
 ## Milestones
 
@@ -34,13 +34,17 @@ Last updated: 2026-12-18 (T13 Selenium cover flow in review on `feature/t13-sele
 
 The learning guide is online at https://team-anomaly-ai.github.io/shetu/ and in `docs/learn/index.html`. The full plan, slides and Excel draft are in `docs/planning/`.
 
+- **Live AI (Maruf; #59 to #62):** `SHETU_AI_MODE=live` sends the interview to Groq (default model `qwen/qwen3.8-27b`, as in Shetu Congress); replay stays the default and what the tests use. The Cover proposal (T12) is **still a recording**. Key in `backend/.env` locally and in Render's settings when hosted; never in git.
+- **T12, T13 (#55, #56, #57, #58):** `propose_cover` in the gateway (Mahadi, replay), rules R3, R4, R9 in `backend/app/rules/cover.py` with unit tests (Maruf wrote, Nazha improved in #57), and Nazha's Selenium cover flow (6 browser tests pass on Windows and macOS; not in CI).
+- **Hosted online (#63 to #66, #68):** app https://shetu-lab.vercel.app (Vercel), API https://shetu-jgiv.onrender.com (Render, shows a status page at its root), database Neon (Postgres through `psycopg`; SQLite stays the default locally and in tests). Steps: `docs/DEPLOY.md`. The Render free plan sleeps after about 15 minutes; the first request then takes about 30 seconds. While `SHETU_AI_MODE=live` the public link spends the Groq quota: set it back to `replay` after Sunday.
+
 ## In progress
 
 | Board row | What | Who | Where |
 |---|---|---|---|
-| T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | built by Maruf for Tonni, in review |
-| T12 | `propose_cover` in the AI gateway, replacing the stand-in (replay only) | Mahadi | Issue #54, in review |
-| T13 | Rules R3, R4, R9 review and Selenium cover flow | Nazha | Rules review in PR #57; Selenium cover flow in review on `feature/t13-selenium-cover` |
+| T14 | Overview page, People page, UI fixes; what Tonni will merge by Saturday night is not confirmed | Tonni | no pull request yet |
+| Sunday update | Outline of who shows what, the click-through order and what is not done | Maruf (each member checks their own row) | PR #67, open |
+| Cover contract | Decision 35 and `docs/API-CONTRACT.md` are still **not confirmed** by Tonni, Mahadi and Nazha | Tonni, Mahadi, Nazha | asked in a comment on PR #67 |
 
 ## Next up
 
@@ -51,22 +55,22 @@ The learning guide is online at https://team-anomaly-ai.github.io/shetu/ and in 
 
 ## Known problems and open questions
 
-- Hosted AI provider not chosen (decided by the bake-off).
+- Hosted AI provider: Groq (`qwen/qwen3.8-27b`) is used for the interview in live mode, as in Shetu Congress. A bake-off between models is not done.
 - The faculty's later checkpoint dates (Update 1 at 30%, Update 2) are unknown. Maruf confirmed that Thursday 26 November is the final date for the 10 to 15% presentation; an earlier note about Sunday 29 November is dropped.
 - A separate, public **Congress** build of Shetu exists (`SpicyFalcon619/shetu-congress`, Next.js and PostgreSQL, made by Maruf and Tonni for the AI Builders Congress 2026; its team page also lists Rowshonur Rahman Rizvy, who is not on the lab team, so credit him when adapting ideas). Our proposal answers called the earlier work "a one-case prototype". The team has to decide how to tell the instructor. This lab project stays a new build here, and anything adapted from Congress is credited in the worklog.
 - The repository itself is **public** (checked on GitHub on 17 December 2026; it was written down as private before, and nobody has recorded when it changed). So everything in it can be read by anyone: never commit names with student IDs, emails, keys, course PDFs, or anything that identifies a person we interviewed. The learning guide on GitHub Pages publishes only `docs/learn`. Never put names with student IDs, emails, keys or course PDFs in `docs/learn`.
 - Member roles are **confirmed** (all four accepted on 23 November 2026, reported by Maruf): Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality. Details: `docs/TEAM-BOARD.md`. `CONTRIBUTIONS.md` is not created yet; add it when the first work lands.
-- Hosted AI provider, and who holds the API key, not decided.
+- Who holds the Groq key: it is in Maruf's Render settings and his local `backend/.env` only.
 - Task tracking: GitHub Issues with a Projects board is proposed instead of Jira. Not decided.
 - No review is recorded on pull requests #4 to #15 (merged before `main` was protected). From now on every pull request needs an approval from another member.
 
 ## Team and access
 
-All four members are collaborators on `tonni19/shetu`: `tonni19` (admin, repository owner), `SpicyFalcon619`, `NazhaTarannum` and `HasanGMS0047` (write). Anyone with write access can review and merge a pull request, but **not their own**, and must use **their own GitHub account** so the history shows who reviewed what. Merge type: **merge commit**, not squash, so each member's own commits stay visible.
+The repository moved on 18 December 2026 to the organization: **`team-anomaly-ai/shetu`** (the old `tonni19/shetu` address redirects). All four members have access: `tonni19`, `SpicyFalcon619` (organization admin), `NazhaTarannum` and `HasanGMS0047` (write). Anyone with write access can review and merge a pull request, but **not their own**, and must use **their own GitHub account** so the history shows who reviewed what. Merge type: **merge commit**, not squash, so each member's own commits stay visible. **Exception to fix:** #58, #64, #65, #66 and #68 were squash merged by mistake of habit; their commits are one commit each on `main`. Use merge commit from now on.
 
 **`main` is protected** (since 16 November 2026, when `tonni19`'s GitHub Pro became active): no direct pushes, no force pushes, and every pull request needs **one approving review from a member who is not the author** before it can be merged. This also applies to the owner. **Learning guide online:** https://tonni19.github.io/shetu/ (published by `.github/workflows/learn-guide.yml` whenever `docs/learn` changes on `main`; the workflow publishes only that folder. First published on 16 November 2026 and checked live).
 
-Three of the accounts (`SpicyFalcon619`, `tonni19`, `NazhaTarannum`) are signed in on Maruf's computer. At the team's request, some pull requests were pushed or merged from it under one of them. The worklog notes and the table below say which. Commits are authored under the name of the person who wrote them.
+Three of the accounts (`SpicyFalcon619`, `tonni19`, `NazhaTarannum`) are signed in on Maruf's computer. Many pull requests from #43 on (every approval or merge shown as `tonni19` in the table below that was not done by Tonni herself, and two commits pushed to Nazha's branch in #58) were done from it, at Maruf's request, under one of them. **Tonni and Nazha have not all been told which; tell them.** The worklog notes and the table below say which. Commits are authored under the name of the person who wrote them.
 
 ## Merged so far
 
@@ -110,6 +114,20 @@ This list lags by one: the pull request that updates this file cannot list itsel
 | #43 | Cover plan routes with labelled stand-in rules (T11) | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19. Nazha's review came after the merge |
 | #44 | Plan the Sunday 20 December presentation and record the deadline | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
 | #45 | Class 03 item 1: live GitHub pull request teardown and screenshots | NazhaTarannum (one wording fix pushed by Maruf on her branch) | tonni19, approved by tonni19 |
+| #46 | Fix the review points on the cover routes; project state | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by NazhaTarannum and tonni19 |
+| #47 | Interview, Cover tab and audit log screens with a four-stage bridge (T6, T14 in part) | SpicyFalcon619 (commits by Ahmad Maruf Hossain, Tonni co-author) | tonni19, approved by tonni19 |
+| #48 | Privacy rule for interview notes: the repository is public | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
+| #51, #52, #53 | The Class 03 homework moved out; a pointer to its own repository in `AGENTS.md` and this file | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
+| #55 | T12 `propose_cover` in the gateway (replay) | HasanGMS0047 | SpicyFalcon619, approved by SpicyFalcon619 |
+| #56 | T13 rules R3, R4, R9 in `backend/app/rules/cover.py` with unit tests | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
+| #57 | T13 review: dedupe duty hours per week in R4, edge-case tests | NazhaTarannum | SpicyFalcon619, approved by SpicyFalcon619 |
+| #58 | T13 Selenium cover flow; Windows fixes (two commits pushed to her branch by Maruf) | NazhaTarannum | SpicyFalcon619, approved by SpicyFalcon619. Squash merged |
+| #59, #60, #61, #62 | Live AI: Groq adapter and `.env` reader; User-Agent fix; default model `qwen/qwen3.8-27b` and `<think>` removal; "Live AI" note in the interview | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
+| #63 | Hosting: the API serves the built app; `Dockerfile`, `render.yaml` | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19, approved by tonni19 |
+| #64 | Hosting like Congress: Neon (Postgres) support and Vercel config; decision 36 | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (from Maruf's computer, at his request). Squash merged |
+| #65 | Fix the demo seed on Postgres (foreign-key order) | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (same). Squash merged |
+| #66 | README: live links, status, run locally | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (same). Squash merged |
+| #68 | The API shows a status page at its root; the app is only on Vercel | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | SpicyFalcon619, approved by tonni19 (same). Squash merged |
 
 ## Things every assistant should know right now
 
@@ -117,7 +135,7 @@ This list lags by one: the pull request that updates this file cannot list itsel
 - **Project layout.** Import the backend as `app...`, never `backend.app...`; tests run from the repo root or `backend/`; every source file has the standard header; check open pull requests before creating files. `AGENTS.md`: "Project layout and names" and "Avoiding conflicts". A guard test (`backend/tests/test_conventions.py`) and `.github/CODEOWNERS` back this up.
 - **Positioning (working answer, decision 28).** Shetu is role-continuity software, not a generic work manager: it manages a role through one absence and its return. Do not build task boards, time tracking, productivity scoring or auto-assignment (`AGENTS.md` rule 12). Wording is gender-neutral (rule 11). Details: `docs/planning/08-Positioning-and-Strategy.md`.
 - **Coordinate before you act.** Read `docs/TEAM-BOARD.md` and `docs/API-CONTRACT.md` at the start of every session, check on `origin/main` that the parts you depend on are really merged, and use labelled stubs (`STUB(T#)`) rather than guessing or building someone else's part. The rules are in `AGENTS.md`, section "Coordinate before you act".
-- Merged code: the backend (T1), evidence rules (T4), synthetic cases (T7), the AI gateway in replay mode (T3, T8), the interview and confirm routes (T5), the Selenium tests (T9) and the frontend (T2). **No live AI model exists yet; every AI answer is a labelled replay.** Do not assume any other file or function is there; check `origin/main` and `docs/TEAM-BOARD.md`.
+- Merged code: the backend (T1), evidence rules (T4), synthetic cases (T7), the AI gateway (T3, T8, T12), the interview, confirm and cover routes (T5, T11), rules R1 to R4 and R9, the Selenium tests (T9, T13) and the frontend (T2, T6, T14 in part). **The interview can use a live Groq model; the cover proposal is a labelled replay, and replay is the default.** Do not assume any other file or function is there; check `origin/main` and `docs/TEAM-BOARD.md`.
 - Voice input is a **stretch** feature (decision 16), not cut and not in the first version.
 - Speaker scripts exist for all ten slides (decision 22). **Tonni's parts (the elevator speech, slides 2 and 3) are exactly as she wrote them: never edit or "improve" them.** The scripts for slides 4 to 10 are drafts that Mahadi, Maruf and Nazha edit into their own words, so those may change.
 - The deck wording fixes 1 to 5 are applied (decision 19). The bank statistic is a net fall in the count, never "women who left".
