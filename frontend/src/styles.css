@@ -1006,6 +1006,327 @@ a {
   transform: translateX(2px);
 }
 
+/* ---------- case list: tabs, view switch, table, cards (redesign item 4, from Congress leaves page) ---------- */
+
+.leaves-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.leaves-tabs {
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.leaves-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.leaves-tab:hover {
+  color: var(--ink);
+}
+
+.leaves-tab.is-active {
+  border-bottom-color: var(--crimson);
+  background: var(--panel);
+  color: var(--crimson-ink);
+}
+
+.leaves-tab-count {
+  font-weight: 500;
+}
+
+.leaves-views {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+
+.leaves-view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.leaves-view:hover {
+  background: var(--sunk);
+}
+
+.leaves-view.is-active {
+  background: var(--crimson-deep);
+  color: #fff;
+}
+
+.leaves-list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+
+.leaves-table th {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  background: #f4e3e6;
+  color: #6f2031;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.leaves-table th + th {
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.leaves-table td {
+  padding: 10px 12px;
+}
+
+.leaves-table .table-row:hover {
+  background: rgba(251, 230, 234, 0.5);
+}
+
+.leaves-table .row-link:focus-visible {
+  outline: none;
+}
+
+.leaves-table .table-row:focus-within {
+  outline: 2px solid var(--crimson);
+  outline-offset: -2px;
+  background: rgba(251, 230, 234, 0.5);
+}
+
+.row-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.row-manager {
+  white-space: nowrap;
+}
+
+.row-manager-name {
+  margin-right: 8px;
+}
+
+.row-manager .row-chevron {
+  vertical-align: middle;
+  color: var(--crimson-ink);
+}
+
+/* Leave status colours identify the status only. They never mean a rule result or an approval. */
+.leave-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 4px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.leave-status.is-planning {
+  background: #f8dfc9;
+}
+
+.leave-status.is-active {
+  background: #f4dce2;
+}
+
+.leave-status.is-returning {
+  background: #f8eac4;
+}
+
+.leaves-cards {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1130px) {
+  .leaves-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.leave-card {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  align-content: space-between;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+}
+
+.leave-card:hover {
+  border-color: var(--crimson-deep);
+}
+
+.leave-card:focus-within {
+  border-color: var(--ink);
+}
+
+.leave-card.is-planning {
+  background: #f1c9a7;
+}
+
+.leave-card.is-active {
+  background: #eac6d0;
+}
+
+.leave-card.is-returning {
+  background: #f1dca0;
+}
+
+.leave-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.leave-card-who {
+  display: flex;
+  align-items: center;
+  flex: 1 1 11rem;
+  gap: 12px;
+  min-width: 0;
+}
+
+.leave-card-name {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.leave-card .row-sub {
+  color: var(--ink-2);
+}
+
+.leave-card-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.row-strong-inline {
+  font-weight: 500;
+}
+
+.leave-card-length {
+  padding-left: 8px;
+  border-left: 1px solid rgba(34, 32, 35, 0.3);
+}
+
+.leave-card-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+}
+
+.leave-card.is-planning .leave-card-stage {
+  background: #f8dfc9;
+}
+
+.leave-card.is-active .leave-card-stage {
+  background: #f4dce2;
+}
+
+.leave-card.is-returning .leave-card-stage {
+  background: #f8eac4;
+}
+
+.leave-card-stage .stage-dots {
+  width: 128px;
+  height: 32px;
+}
+
+.leave-card-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.leave-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* The whole card is one link: this stretches the link over the card, so a click anywhere opens it. */
+.leave-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.leave-card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.leave-card-open:focus-visible {
+  outline: none;
+}
+
 /* ---------- case page ---------- */
 
 .breadcrumb {
@@ -1231,44 +1552,65 @@ a {
   border: 2px solid var(--line-strong);
 }
 
+/* The mini bridge in the case list (components/StageDots.tsx), ported from the Congress MiniBridge. */
 .stage-dots {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  flex: none;
+  width: 96px;
+  height: 24px;
 }
 
-.stage-dots-item {
-  display: inline-flex;
-  align-items: center;
+.stage-dots svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.stage-dots-link {
-  width: 20px;
-  height: 2px;
-  background: var(--line-strong);
+.sd-hanger {
+  stroke: var(--line);
+  stroke-width: 1.5;
 }
 
-.stage-dots-link.is-done {
-  background: var(--crimson);
+.sd-hanger.is-done {
+  stroke: var(--rose);
 }
 
-.stage-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.sd-arch {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
 }
 
-.stage-dot.is-done {
-  background: var(--crimson);
+.sd-arch-done {
+  fill: none;
+  stroke: var(--crimson);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
-.stage-dot.is-active {
-  border: 2px solid var(--crimson);
-  background: var(--panel);
+.sd-deck {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
-.stage-dot.is-waiting {
-  border: 2px solid var(--line-strong);
-  background: var(--panel);
+.sd-pier {
+  stroke-width: 2.5;
+}
+
+.sd-pier.is-done {
+  fill: var(--crimson);
+  stroke: var(--panel);
+}
+
+.sd-pier.is-active {
+  fill: var(--panel);
+  stroke: var(--crimson);
+}
+
+.sd-pier.is-waiting {
+  fill: var(--panel);
+  stroke: var(--line-strong);
 }
 
 /* ---------- duties ---------- */
@@ -1560,6 +1902,20 @@ a {
 
   .table td.table-open {
     display: none;
+  }
+
+  .row-stage {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .leaves-views {
+    width: 100%;
+  }
+
+  .leaves-view {
+    flex: 1;
   }
 }
 

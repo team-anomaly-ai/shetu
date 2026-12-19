@@ -202,7 +202,8 @@ A React app, written in TypeScript and served by Vite. A synthetic person signs 
 | `src/session.tsx` | Who is signed in, for the whole app | Asks the server (`GET /api/me`); stores nothing in the browser |
 | `src/App.tsx` | The routes and the sign-in guard | Signed out? Go to `/sign-in`, then come back |
 | `src/pages/SignInPage.tsx` | Sign-in form and demo-account buttons | Both use the real `POST /api/login` |
-| `src/pages/CaseListPage.tsx` | The cases this person may read | The server chooses the list; a colleague's is empty |
+| `src/pages/CaseListPage.tsx` | The cases this person may read, with status tabs and a List or Cards view | The server chooses the list; the tabs only filter it; the status is worked out from the case's stage; a colleague's list is empty |
+| `src/components/StageDots.tsx` | The small bridge in each list row | Decorative; its text label says each stage's state |
 | `src/pages/CasePage.tsx` | One case, or the right error screen | 401 sign in again, 403 not allowed, 404 not found |
 | `src/components/DutyCard.tsx` | One duty: evidence and confirmation, kept apart | "Suggested" is worded as a question |
 | `src/format.ts` | Dates in words and the number of leave days | Computed by code, the same on every laptop |

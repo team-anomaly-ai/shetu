@@ -28,9 +28,62 @@ export type IconName =
   | "calendar-range"
   | "loader"
   | "layout-dashboard"
-  | "users";
+  | "users"
+  | "list"
+  | "layout-grid"
+  | "calendar-days"
+  | "calendar-clock"
+  | "corner-up-left";
 
 const ICONS: Record<IconName, ReactNode> = {
+  list: (
+    <>
+      <path d="M3 5h.01" />
+      <path d="M3 12h.01" />
+      <path d="M3 19h.01" />
+      <path d="M8 5h13" />
+      <path d="M8 12h13" />
+      <path d="M8 19h13" />
+    </>
+  ),
+  "layout-grid": (
+    <>
+      <rect width="7" height="7" x="3" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="14" rx="1" />
+      <rect width="7" height="7" x="3" y="14" rx="1" />
+    </>
+  ),
+  "calendar-days": (
+    <>
+      <path d="M8 2v4" />
+      <path d="M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
+      <path d="M8 14h.01" />
+      <path d="M12 14h.01" />
+      <path d="M16 14h.01" />
+      <path d="M8 18h.01" />
+      <path d="M12 18h.01" />
+      <path d="M16 18h.01" />
+    </>
+  ),
+  "calendar-clock": (
+    <>
+      <path d="M16 14v2.2l1.6 1" />
+      <path d="M16 2v4" />
+      <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" />
+      <path d="M3 10h5" />
+      <path d="M8 2v4" />
+      <circle cx="16" cy="16" r="6" />
+    </>
+  ),
+  "corner-up-left": (
+    <>
+      <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+      <path d="M9 14 4 9l5-5" />
+    </>
+  ),
   "layout-dashboard": (
     <>
       <rect width="7" height="9" x="3" y="3" rx="1" />
