@@ -54,13 +54,13 @@ export type LeaveStatus = "planning" | "active" | "returning";
 /** The words on the status tabs and chips. */
 export const STATUS_LABEL: Record<LeaveStatus, string> = {
   planning: "Planning",
-  active: "On leave",
+  active: "Cover approved",
   returning: "Returning",
 };
 
 /**
  * The leave status for a case, taken from its stage: Map and Cover happen before the leave (Planning),
- * Hold is during the leave (On leave), Fit is before the return (Returning).
+ * Hold starts when the manager approves cover, even before the leave starts (Cover approved). Fit is before the return (Returning).
  * AI NOTE: Congress stores a status on the leave and also has "Closed". Our API has neither (the case has
  * only `stage`), so this is derived, never invented, and there is no "Closed" status yet. When the API
  * gives a real status, replace this function and keep the callers.

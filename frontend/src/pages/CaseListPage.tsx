@@ -1,6 +1,6 @@
 // FILE:        frontend/src/pages/CaseListPage.tsx
 // PURPOSE:     The first page after sign-in: the leave cases the signed-in person may read, from
-//              GET /api/cases. Status tabs with counts (All, Planning, On leave, Returning) filter the
+//              GET /api/cases. Status tabs with counts (All, Planning, Cover approved, Returning) filter the
 //              list, a List/Cards switch changes how it looks, and every row or card opens the case page.
 //              Each shows who is on leave, the status, the dates, the current stage with a small bridge,
 //              and who manages it.
