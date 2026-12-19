@@ -24,7 +24,7 @@ In the `shetu` web service, open **Environment** and set:
 | `SHETU_AI_MODE` | `replay`, or `live` to use Groq |
 | `GROQ_API_KEY` | your own Groq key (only for `live`) |
 
-Save. Render restarts. A healthy start creates the tables and the demo data in Neon. Check the branded status page at the service root, and `https://<your-service>.onrender.com/healthz` for JSON monitoring. The status page checks the database and reports configured AI mode without making a model call.
+Save. Render restarts. A healthy start creates the tables and the demo data in Neon. Check the branded status page at the service root, and `https://<your-service>.onrender.com/healthz` for browser health or JSON monitoring (send Accept: application/json). Scalar is available at /docs and Swagger UI at /swagger. The status page checks the database and reports configured AI mode without making a model call.
 
 ## 3. App: Vercel
 

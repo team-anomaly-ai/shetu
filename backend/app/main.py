@@ -24,7 +24,7 @@ from app.config import DEV_SECRET, settings
 from app.errors import register_error_handlers
 from app.routes import auth, cases, cover, health, interview
 from app.static_site import mount_frontend
-from app.status_page import add_status_page
+from app.status_page import add_reference_page, add_status_page
 
 log = logging.getLogger("shetu")
 
@@ -41,7 +41,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     if settings.secret_key == DEV_SECRET:
         log.warning("Using the development session key. Set SHETU_SECRET_KEY before any real deployment.")
 
-    app = FastAPI(title="Shetu API", version="0.1.0", description="Role continuity for planned leave. Synthetic data only.")
+    app = FastAPI(title="Shetu API", version="0.1.0", description="Role continuity for planned leave. Synthetic data only.", docs_url=None, redoc_url=None)
 
     # Order matters: CORS wraps everything; the session cookie is read before any route runs.
     app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, same_site="lax", https_only=False, max_age=8 * 60 * 60)
@@ -60,6 +60,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(cases.router)
     app.include_router(interview.router)
     app.include_router(cover.router)
+    add_reference_page(app)
 
     # A hosted demo serves the built React app from this same server (set SHETU_FRONTEND_DIR). Must come last.
     frontend_dir = os.environ.get("SHETU_FRONTEND_DIR", "").strip()

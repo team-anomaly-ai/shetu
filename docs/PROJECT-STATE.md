@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-12-19. Main includes PR #74, the case list redesign. The documentation and API status refresh is tracked in Issue #75 and ready for review.
+Last updated: 2026-12-19. PR #74 (case list redesign) and #76 (repository and API root status refresh) are merged. Issue #77 adds the browser health page, Scalar reference and consistent favicon across browser entry points.
 
 ## Milestones
 
@@ -30,7 +30,7 @@ The hosted demo uses synthetic data only. The Sunday update is approximately hal
 | Hosting | [Vercel app](https://shetu-lab.vercel.app), [Render API](https://shetu-jgiv.onrender.com), Neon PostgreSQL; SQLite for local/test |
 | Learning guide | [GitHub Pages](https://team-anomaly-ai.github.io/shetu/) and [local guide](learn/index.html) |
 
-The cover contract is still proposed (decision 35). Hold and Fit, the leave calendar, the colleague duty view, rules R5–R8 and model accuracy evaluation are unfinished. The API status page is being refreshed on a separate branch; the JSON health contract is unchanged.
+The cover contract is still proposed (decision 35). Hold and Fit, the leave calendar, the colleague duty view, rules R5–R8 and model accuracy evaluation are unfinished. The branded API status page is merged (#76). Issue #77 adds browser health and Scalar documentation while preserving JSON monitoring and Swagger UI.
 
 ## In progress
 

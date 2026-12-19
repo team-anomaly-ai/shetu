@@ -37,8 +37,8 @@ The design starts with maternity leave and supports planned leave in general. Th
 |---|---|---|
 | Web app | [shetu-lab.vercel.app](https://shetu-lab.vercel.app) | Select a synthetic demo account on the sign-in screen |
 | API status | [Render](https://shetu-jgiv.onrender.com) | Database health, API version, process uptime and AI configuration |
-| API reference | [OpenAPI / Swagger](https://shetu-jgiv.onrender.com/docs) | Interactive API operations |
-| Health endpoint | [JSON](https://shetu-jgiv.onrender.com/healthz) | Machine-readable API and database check |
+| API reference | [Scalar](https://shetu-jgiv.onrender.com/docs) · [Swagger fallback](https://shetu-jgiv.onrender.com/swagger) | Interactive OpenAPI operations |
+| Health endpoint | [Health](https://shetu-jgiv.onrender.com/healthz) | Browser health view; JSON for scripts and monitoring |
 | Learning guide | [GitHub Pages](https://team-anomaly-ai.github.io/shetu/) | Interactive project walkthrough |
 
 Render may sleep when idle. Open the API status page and wait for it to respond before trying the web app. All demo records are synthetic.
@@ -68,6 +68,10 @@ Captured on 19 December 2026 from the lab build against a fresh synthetic databa
 **API status** — a local snapshot of service health and runtime configuration.
 
 ![Branded Shetu API status page with database check and runtime information](docs/images/api-status.png)
+
+| Browser health | Interactive API reference |
+|---|---|
+| ![Health page with database result and JSON payload](docs/images/api-health.png) | ![Scalar reference listing lab API operations](docs/images/api-reference.png) |
 
 ## How Shetu works
 
