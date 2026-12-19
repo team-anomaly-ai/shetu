@@ -6,7 +6,7 @@
 
 ## What I did
 
-Added a dedicated health page using the status-page brand and a Scalar reference at /docs. The original Swagger UI remains at /swagger. The lab's existing OpenAPI document is the source for both reference interfaces.
+Added a dedicated health page using the status-page brand and a Scalar reference at /docs. The original Swagger UI remains at /swagger. The app, API pages, Swagger, ReDoc and learning guide all use the same crimson bridge favicon; the API serves it at /favicon.svg. The lab's existing OpenAPI document is the source for both reference interfaces.
 
 ## How it works
 
@@ -17,7 +17,7 @@ Adapted the layout from Shetu Congress apps/api/src/shetu_api/status_page.py and
 ## How I tested it
 
 - Backend and evaluation suite: 180 tests passed.
-- Verified normal and degraded health, JSON compatibility, explicit HTML negotiation, OpenAPI, Swagger fallback and static frontend routing.
+- Verified normal and degraded health, JSON compatibility, explicit HTML negotiation, OpenAPI, Swagger fallback and static frontend routing. The favicon regression checks every API browser page and compares the SVG bytes with the app and learning guide.
 - Captured local Chrome screenshots of the root status, health and Scalar reference pages. The health layout fits a 390px mobile viewport.
 
 ## Handoff

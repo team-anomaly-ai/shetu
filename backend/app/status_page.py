@@ -11,12 +11,13 @@
 from datetime import datetime, timezone
 from html import escape
 import json
-from urllib.parse import quote
+from pathlib import Path
 import os
 from time import monotonic
 
 from fastapi import Depends, FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html, get_swagger_ui_oauth2_redirect_html
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.ai.gateway import MODE_ENV_VAR
@@ -32,7 +33,7 @@ LOGO = """<svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
 <circle cx="52" cy="42.5" r="4.6" fill="#fff"/>
 </g></svg>"""
 
-FAVICON = "data:image/svg+xml," + quote(LOGO.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1))
+FAVICON = "/favicon.svg"
 
 CSS = """
 :root{color-scheme:light;--paper:#f8f4ec;--ink:#262125;--muted:#6c6065;--line:#e5ddd1;
@@ -130,7 +131,7 @@ def _shell(title: str, active: str, body: str) -> str:
     )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · Shetu API</title><link rel="icon" href="{FAVICON}"><style>{CSS}</style></head>
+<title>{escape(title)} · Shetu API</title><link rel="icon" type="image/svg+xml" href="{FAVICON}"><style>{CSS}</style></head>
 <body><header><div class="bar">{LOGO}<div class="brand">Shetu API <span lang="bn">সেতু</span><small>Software Engineering Lab</small></div>
 <nav aria-label="API navigation">{nav}</nav></div></header>
 <main>{body}</main><footer>Team Anomaly · United International University · All demo data is synthetic.</footer></body></html>"""
@@ -174,6 +175,39 @@ DOCS_CSS = """
 
 def add_reference_page(app: FastAPI) -> None:
     """Render the lab's OpenAPI document in Scalar; Swagger remains at /swagger."""
+    logo_path = Path(__file__).parent / "assets" / "shetu-mark.svg"
+
+    @app.get(FAVICON, include_in_schema=False)
+    def favicon() -> FileResponse:
+        return FileResponse(logo_path, media_type="image/svg+xml")
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def legacy_favicon() -> RedirectResponse:
+        return RedirectResponse(FAVICON, status_code=307)
+
+    @app.get("/swagger", include_in_schema=False)
+    def swagger() -> HTMLResponse:
+        return get_swagger_ui_html(
+            openapi_url=app.openapi_url,
+            title="Shetu API · Swagger UI",
+            swagger_favicon_url=FAVICON,
+            oauth2_redirect_url="/docs/oauth2-redirect",
+        )
+
+    @app.get("/docs/oauth2-redirect", include_in_schema=False)
+    def swagger_redirect() -> HTMLResponse:
+        response = get_swagger_ui_oauth2_redirect_html()
+        page = response.body.decode("utf-8").replace("</head>", f'<link rel="icon" type="image/svg+xml" href="{FAVICON}"></head>')
+        return HTMLResponse(page)
+
+    @app.get("/redoc", include_in_schema=False)
+    def redoc() -> HTMLResponse:
+        return get_redoc_html(
+            openapi_url=app.openapi_url,
+            title="Shetu API · ReDoc",
+            redoc_favicon_url=FAVICON,
+        )
+
     @app.get("/docs", include_in_schema=False, response_class=HTMLResponse)
     def api_reference() -> HTMLResponse:
         config = json.dumps({
@@ -188,7 +222,7 @@ def add_reference_page(app: FastAPI) -> None:
         })
         return HTMLResponse(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shetu API reference</title><link rel="icon" href="{FAVICON}">
+<title>Shetu API reference</title><link rel="icon" type="image/svg+xml" href="{FAVICON}">
 <style>body{{margin:0;background:#f8f4ec;color:#262125;font:14px/1.5 system-ui,sans-serif}}
 .fallback{{padding:24px;text-align:center}}.fallback a{{color:#bf092f;margin:0 8px}}
 .reference-nav{{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#fffaf5;border-bottom:1px solid #e5ddd1;flex-wrap:wrap}}.reference-nav b{{margin-right:auto}}.reference-nav a{{color:#a10727;text-decoration:none}}.reference-nav a:hover{{text-decoration:underline}}

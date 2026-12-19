@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-12-19. PR #74 (case list redesign) and #76 (repository and API root status refresh) are merged. Issue #77 adds the browser health page and Scalar reference.
+Last updated: 2026-12-19. PR #74 (case list redesign) and #76 (repository and API root status refresh) are merged. Issue #77 adds the browser health page, Scalar reference and consistent favicon across browser entry points.
 
 ## Milestones
 

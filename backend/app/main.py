@@ -41,7 +41,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     if settings.secret_key == DEV_SECRET:
         log.warning("Using the development session key. Set SHETU_SECRET_KEY before any real deployment.")
 
-    app = FastAPI(title="Shetu API", version="0.1.0", description="Role continuity for planned leave. Synthetic data only.", docs_url="/swagger")
+    app = FastAPI(title="Shetu API", version="0.1.0", description="Role continuity for planned leave. Synthetic data only.", docs_url=None, redoc_url=None)
 
     # Order matters: CORS wraps everything; the session cookie is read before any route runs.
     app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, same_site="lax", https_only=False, max_age=8 * 60 * 60)

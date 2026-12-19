@@ -109,3 +109,23 @@ def test_api_reference_uses_openapi_and_keeps_swagger(client):
     assert "application/json" in responses["200"]["content"]
     assert "text/html" in responses["200"]["content"]
     assert "503" in responses
+
+
+def test_all_api_browser_pages_use_the_shetu_favicon(client):
+    from pathlib import Path
+
+    logo = client.get("/favicon.svg")
+    assert logo.status_code == 200
+    assert logo.headers["content-type"].startswith("image/svg+xml")
+    root = Path(__file__).resolve().parents[2]
+    assert logo.content == (root / "frontend/public/shetu-mark.svg").read_bytes()
+    assert logo.content == (root / "docs/learn/shetu-mark.svg").read_bytes()
+    assert client.get("/favicon.ico").content == logo.content
+
+    for path in ("/", "/healthz", "/docs", "/swagger", "/redoc", "/docs/oauth2-redirect"):
+        page = client.get(path, headers={"Accept": "text/html"})
+        assert page.status_code == 200, path
+        assert 'href="/favicon.svg"' in page.text, path
+
+    assert 'href="/shetu-mark.svg"' in (root / "frontend/index.html").read_text(encoding="utf-8")
+    assert 'href="./shetu-mark.svg"' in (root / "docs/learn/index.html").read_text(encoding="utf-8")

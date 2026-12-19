@@ -23,7 +23,7 @@ A FastAPI app with a SQLite database. Synthetic people can sign in, and a leave 
 | `app/security.py` | Password hashing, "who is signed in", "may this person see this case" | Every permission decision lives here |
 | `app/errors.py` | Makes every error `{"code", "detail"}` | The frontend shows any error the same way |
 | `app/routes/health.py` | `GET /healthz` | Checks the database via app/db.py; serves JSON by default, HTML when explicitly preferred |
-| `app/status_page.py` | `GET /`, `GET /docs`, health rendering | Shared status and health layout; pinned Scalar from existing OpenAPI schema. Swagger fallback at /swagger. No provider calls |
+| `app/status_page.py` | `GET /`, `GET /docs`, health rendering | Shared status and health layout; pinned Scalar from existing OpenAPI schema. Swagger fallback at /swagger; ReDoc and all API pages use the Shetu asset at /favicon.svg. No provider calls |
 | `app/routes/auth.py` | Sign in, sign out, who am I | The cookie remembers you |
 | `app/routes/cases.py` | `GET /api/cases/{id}` | 404 if unknown, 403 if not yours |
 | `app/seed.py` | Puts the synthetic cast into the database | Same data on every laptop |
