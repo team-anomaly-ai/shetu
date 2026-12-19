@@ -22,7 +22,8 @@ A FastAPI app with a SQLite database. Synthetic people can sign in, and a leave 
 | `app/schemas.py` | The JSON shapes in and out (Pydantic) | A promise to the frontend |
 | `app/security.py` | Password hashing, "who is signed in", "may this person see this case" | Every permission decision lives here |
 | `app/errors.py` | Makes every error `{"code", "detail"}` | The frontend shows any error the same way |
-| `app/routes/health.py` | `GET /healthz` | Is the API up and can it reach the database |
+| pp/routes/health.py | GET /healthz | Is the API up and can it reach the database |
+| pp/status_page.py | GET / | Branded browser page using the same database check, with uptime, version and AI configuration (no model request) |
 | `app/routes/auth.py` | Sign in, sign out, who am I | The cookie remembers you |
 | `app/routes/cases.py` | `GET /api/cases/{id}` | 404 if unknown, 403 if not yours |
 | `app/seed.py` | Puts the synthetic cast into the database | Same data on every laptop |

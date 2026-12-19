@@ -1,99 +1,205 @@
-# Shetu (সেতু)
+<p align="center">
+  <img src="frontend/public/shetu-mark.svg" alt="Shetu crimson bridge" width="84">
+</p>
+<h1 align="center">Shetu (সেতু)</h1>
+<p align="center"><b>Map the job. Hold the role. Guard the return.</b><br>
+Role continuity through planned leave.</p>
+<p align="center">
+  <a href="https://github.com/team-anomaly-ai/shetu/actions/workflows/ci.yml"><img src="https://github.com/team-anomaly-ai/shetu/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/data-synthetic-D99A1E" alt="Synthetic data">
+</p>
+<p align="center">Team Anomaly · CSE 3422 Software Engineering Laboratory · United International University</p>
+<p align="center">
+  <a href="https://shetu-lab.vercel.app"><b>Live app</b></a> ·
+  <a href="https://shetu-jgiv.onrender.com">API status</a> ·
+  <a href="https://shetu-jgiv.onrender.com/docs">API reference</a> ·
+  <a href="https://team-anomaly-ai.github.io/shetu/">Learning guide</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
 
-An AI system that keeps a job intact through a long leave. Software Engineering Lab project (CSE 3422, Section E), United International University.
+---
 
-**Team Anomaly:** Sadia Noman Tonni · Nazha Tarannum Roza · Ahmad Maruf Hossain · Mohammad Mahadi Hasan
+## Overview
 
-## What it does
+Long leave can leave undocumented work without an owner, overload colleagues, and permanently change the returning employee's role. Shetu gives the employee, manager and HR a shared record of what must be covered, who agreed to cover it and what should return to the employee.
 
-When an employee goes on a long leave, nobody holds a full picture of her job. Shetu manages the whole leave in three stages:
+The design starts with maternity leave and supports planned leave in general. The system never asks why someone is away.
 
-| Stage | What happens |
+> **AI proposes, rules check, people decide.**
+
+## Try the demo
+
+| Service | Link | What to expect |
+|---|---|---|
+| Web app | [shetu-lab.vercel.app](https://shetu-lab.vercel.app) | Select a synthetic demo account on the sign-in screen |
+| API status | [Render](https://shetu-jgiv.onrender.com) | Database health, API version, process uptime and AI configuration |
+| API reference | [OpenAPI / Swagger](https://shetu-jgiv.onrender.com/docs) | Interactive API operations |
+| Health endpoint | [JSON](https://shetu-jgiv.onrender.com/healthz) | Machine-readable API and database check |
+| Learning guide | [GitHub Pages](https://team-anomaly-ai.github.io/shetu/) | Interactive project walkthrough |
+
+Render may sleep when idle. Open the API status page and wait for it to respond before trying the web app. All demo records are synthetic.
+
+**Suggested walkthrough**
+
+1. Sign in as Nusrat Jahan (employee) and use the interview to build a Role Map.
+2. Review and confirm the duties and their evidence.
+3. Sign in as Shirin Akter (manager), propose cover and see the rule findings.
+4. Approve a valid plan and read the audit trail.
+5. Sign in as Farhana Islam (HR) to inspect the plan with read-only access.
+
+Find demo credentials and the complete account list in [backend/README.md](backend/README.md).
+
+## Screenshots
+
+Captured on 19 December 2026 from the lab build against a fresh synthetic database.
+
+**Sign in** — choose a demo role.
+
+![Shetu lab sign-in page with the crimson bridge illustration and demo accounts](docs/images/sign-in.png)
+
+| Manager's leave list | Role Map and stage bridge |
 |---|---|
-| **MAP** (before leave) | An AI interview in Bangla, English or Banglish builds a map of her real duties, each with evidence, finds duties she forgot, and plans who takes each one |
-| **HOLD** (during leave) | Colleagues hold her duties. When something changes, the manager says so in plain words and the AI proposes a new plan |
-| **FIT** (return) | She states the arrangement she needs. Rules find clashes; the AI proposes fixes |
+| ![Manager leave list showing two synthetic cases and status filters](docs/images/case-list.png) | ![Role Map with evidence-backed duties and four-stage bridge](docs/images/role-map.png) |
 
-AI proposes, rules check, people decide.
+**API status** — a local snapshot of service health and runtime configuration.
 
-## Try it
+![Branded Shetu API status page with database check and runtime information](docs/images/api-status.png)
 
-| | Address |
+## How Shetu works
+
+```mermaid
+flowchart LR
+    A["Map · role interview"] --> B["Cover · propose and approve"]
+    B --> C["Hold · handle changes"]
+    C --> D["Fit · return to work"]
+```
+
+| Stage | Purpose | Lab implementation |
+|---|---|---|
+| Map | Build an evidence-backed Role Map | Working interview, duty confirmation and hours |
+| Cover | Give each confirmed duty a suitable cover assignment | Working replay proposal, rules and manager approval |
+| Hold | Handle changes during leave | Planned |
+| Fit | Protect the role across the return | Planned |
+
+The manager and HR overview, People page, case list, audit log and signed-in permissions also work. See the [current project state](docs/PROJECT-STATE.md) and [team board](docs/TEAM-BOARD.md) for the latest progress and review status.
+
+### AI and deterministic rules
+
+| Responsibility | Implementation |
 |---|---|
-| **The app (live)** | https://shetu-lab.vercel.app |
-| The API (Render) | https://shetu-jgiv.onrender.com (health check: `/healthz`) |
-| Learning guide | https://team-anomaly-ai.github.io/shetu/ |
+| Interview | Recorded replies by default, optional live Groq adapter through the AI gateway |
+| Cover proposal | Recorded replies for synthetic scenarios |
+| Evidence | R1 checks exact quotes. R2 requires confirmation of suggestions |
+| Cover rules | R3 checks dates and coverage, R4 weekly capacity, R9 manager approval |
+| Decisions | A person approves. The audit trail records actions |
 
-Sign in with a demo account (all data is synthetic; the demo password is in [backend/README.md](backend/README.md)). Nusrat Jahan is the employee going on leave and Shirin Akter is her manager. The interview uses a live AI model when the server is set to live mode and a recorded reply otherwise; the page says which.
+Replay validates the application flow; model quality still needs separate evaluation.
 
-The API is on Render's free plan and sleeps after about 15 minutes, so the first request after a pause takes around 30 seconds. How the hosting is set up (Vercel, Render, Neon): [docs/DEPLOY.md](docs/DEPLOY.md).
+## Architecture
 
-## Status
+```mermaid
+flowchart LR
+    UI["React + Vite"] -->|"HTTP /api"| API["FastAPI"]
+    API --> RULES["Deterministic rules"]
+    API --> GATEWAY["AI gateway"]
+    GATEWAY --> REPLAY["Replay fixtures"]
+    GATEWAY -->|"Interview only"| GROQ["Groq (optional)"]
+    API --> DB["SQLAlchemy"]
+    DB --> LOCAL["SQLite · local/test"]
+    DB --> HOSTED["PostgreSQL · Neon"]
+```
 
-**Proposal presented on 15 November 2026.** The project is now at about the halfway mark: a working backend and frontend, hosted online. The MAP interview (live AI), the Cover plan with its rules, and the audit trail work; HOLD and FIT are not built yet. What is done and what is next: [the current state](docs/PROJECT-STATE.md).
-
-## Start here
-
-| If you want to... | Read |
+| Layer | Technology |
 |---|---|
-| Understand the whole project quickly | [docs/planning/00-Overview.md](docs/planning/00-Overview.md) |
-| See the proposal slides | [docs/planning/05-Shetu-Proposal-Deck.pdf](docs/planning/05-Shetu-Proposal-Deck.pdf) |
-| Learn the whole project, interactively (best first step for everyone) | Open https://team-anomaly-ai.github.io/shetu/ (or [docs/learn/index.html](docs/learn/index.html) after pulling) |
-| Know what is done and what is next | [docs/PROJECT-STATE.md](docs/PROJECT-STATE.md) |
-| Run it on your own machine | [Run it locally](#run-it-locally) |
-| Put it online (Vercel, Render, Neon) | [docs/DEPLOY.md](docs/DEPLOY.md) |
-| Write code with an AI assistant | [AGENTS.md](AGENTS.md) first, always |
-| Know why something was decided | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Frontend | React 19, TypeScript, Vite, React Router |
+| Backend | Python 3.11+, FastAPI, Pydantic, SQLAlchemy |
+| Data | SQLite locally, PostgreSQL on Neon when hosted |
+| Quality | pytest, Selenium, GitHub Actions |
+| Hosting | Vercel (frontend), Render (API), Neon (database) |
 
-## Repository layout
+## Getting started
 
-```
-AGENTS.md            Briefing and rules for AI assistants (CLAUDE.md points here)
-AI-USAGE.md          Where AI tools were used (course requirement)
-docs/
-  PROJECT-STATE.md   What works, who is doing what, what is next. Updated in every pull request
-  DEPLOY.md          Hosting: Neon (database), Render (API), Vercel (app)
-  UPDATE-1-PLAN.md   First checkpoint scope, proposed owners, schedule and handoff
-  DECISIONS.md       Settled decisions and their reasons
-  worklog/           One short note per pull request
-  learn/             Interactive learning guide: open index.html in a browser
-  planning/          The full plan: overview, investigation report, pitch pack, slides, Excel draft
-    reference/       Course documents, competition materials, logos, old prototype code
-.github/             Pull request template
-backend/             FastAPI app, rules and the AI gateway, with tests
-frontend/            React app (Vite, TypeScript)
-e2e/                 Selenium browser tests (need Chrome; not in CI)
-eval/                Synthetic cases with answer keys
-Dockerfile           Builds the API and the app for Render
-render.yaml          Render service settings
-```
+Requirements: Python 3.11+, Node.js 22.22+ and Git.
 
-## Tech stack
+Clone the repository and open two terminals.
 
-Python and FastAPI (backend), React and TypeScript (frontend), pytest and Selenium. SQLite on your machine and in tests, Postgres on Neon when hosted. The AI model is reached through our own gateway: recorded replies by default, Groq when `SHETU_AI_MODE=live`, so the provider can be changed.
+**Terminal 1 — backend**
 
-## Run it locally
-
-Windows, from the repository root: double-click `start-shetu.bat` if you have it, or by hand:
-
-```
+```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m app.seed
-.venv\Scripts\python -m uvicorn app.main:app --reload
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m app.seed
+python -m uvicorn app.main:app --reload
 ```
 
-and in a second terminal `cd frontend`, `npm install`, `npm run dev`, then open http://localhost:5173. Tests: from the repository root, `backend/.venv/Scripts/python -m pytest -q`. For the live AI, copy `backend/.env.example` to `backend/.env` and put your own key in it; never commit that file. Details: [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
+**Terminal 2 — frontend**
 
-## How we work
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-1. Pull `main` before you start.
-2. If you use an AI assistant, have it read [AGENTS.md](AGENTS.md) and [docs/PROJECT-STATE.md](docs/PROJECT-STATE.md) first.
-3. One Issue, one branch, one pull request, reviewed by a teammate. Nobody pushes straight to `main`.
-4. Every pull request adds a worklog note and updates the project state. See [docs/worklog/README.md](docs/worklog/README.md).
-5. Commit from your own GitHub account, and be able to explain your own code.
+Open [http://localhost:5173](http://localhost:5173). The local API status is at [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-## Data
+To enable live AI, copy `backend/.env.example` to `backend/.env`, set `SHETU_AI_MODE=live` and supply your own Groq key. Replay is the default. Keep credentials out of Git and switch back to replay when you finish presenting.
 
-All data in this repository is synthetic. No real employee information is used.
+## Testing
+
+With the backend virtual environment active, run from the repository root.
+
+```bash
+python -m pytest -q
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
+```
+
+For browser tests, install `e2e/requirements.txt` and run `python -m pytest e2e -q` with Chrome installed. See [e2e/README.md](e2e/README.md).
+
+## Repository structure
+
+```text
+backend/      FastAPI, AI gateway, domain rules and pytest tests
+frontend/     React screens and API client
+e2e/          Selenium browser flows
+eval/         Synthetic scenarios and expected answers
+docs/         Project state, contracts, plans, deployment, worklogs
+.github/      CI, ownership and pull request templates
+AGENTS.md     Shared instructions for coding assistants
+AI-USAGE.md   Course-required disclosure of AI assistance
+```
+
+## Documentation and contributing
+
+| Start here | Purpose |
+|---|---|
+| [Documentation index](docs/README.md) | Find the right document by task |
+| [Project state](docs/PROJECT-STATE.md) | Current functionality, milestone, gaps |
+| [Team board](docs/TEAM-BOARD.md) | Owners, tasks, dependencies and handoffs |
+| [API contract](docs/API-CONTRACT.md) | Shared routes and data shapes |
+| [Code explanation](docs/CODE-EXPLANATION.md) | How modules work, in plain words |
+| [Deployment](docs/DEPLOY.md) | Render, Vercel and Neon setup |
+| [Contributing](CONTRIBUTING.md) | Team workflow and review checklist |
+| [AGENTS.md](AGENTS.md) | Required briefing for AI coding assistants |
+
+## Team
+
+| Member | Area |
+|---|---|
+| Ahmad Maruf Hossain | Full stack, backend and deployment |
+| Sadia Noman Tonni | Frontend and UI/UX |
+| Mohammad Mahadi Hasan | AI gateway |
+| Nazha Tarannum Roza | Rules and quality |
+
+The lab build adapts ideas and visuals from [Shetu Congress](https://github.com/team-anomaly-ai/shetu-congress), whose team also included Rowshonur Rahman Rizvy. Its implementation and course milestones are maintained here. The Class 03 GitHub PR homework is in [its own repository](https://github.com/team-anomaly-ai/cse3422-lab03-homework).
+
+## Data and disclosure
+
+The demo uses synthetic people and records. Leave reasons, medical and family information are excluded. AI assistance is documented in [AI-USAGE.md](AI-USAGE.md), with worklog entries describing why changes were made and how they were tested.
