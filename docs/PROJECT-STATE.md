@@ -4,54 +4,49 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-12-19 (T14 case list redesign in PR #74; status reflects cover approval rather than implying leave has started). Previous update: 2026-12-18 (late: the app is hosted online, Vercel app + Render API + Neon database, live Groq AI in the interview; the repository moved to `team-anomaly-ai/shetu`; pull requests #46 to #68 merged except #67, the Sunday outline, still open; T12, T13 rules and the Selenium cover flow merged; README rewritten), previously 2026-12-17, after pull requests #2 to #45 (#40 is the Class 03 homework, later removed because the homework is about a separate app and lives in its own repository, #41 the Update 2 plan and the proposed cover contract, #43 the cover routes, #44 the presentation plan, #45 Nazha's GitHub teardown for the homework): the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) and the replay fixtures for the three synthetic cases (T8) are all merged. The 10 to 15% progress presentation was on Thursday 26 November 2026 (online, every member present). The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
+Last updated: 2026-12-19. Main includes PR #74, the case list redesign. The documentation and API status refresh is tracked in Issue #75 and ready for review.
 
 ## Milestones
 
 | Checkpoint | Goal | Status |
 |---|---|---|
 | Proposal, 15 Nov 2026 | Pitch | **Done.** Presented on 15 November; the deck (`05-Shetu-Proposal-Deck.pptx`) was submitted to the portal on 14 November. Feedback, asked in both places we presented: *why only for mothers, when anyone could use it? Where is the niche? Isn't it just a work planner?* The instructor also mentioned tokenization and vectorization (embeddings). Our answers are not agreed yet (see Next up). Not recorded here: whether the Excel sheet was entered in the faculty's Google Sheet |
-| Progress, 26 Nov 2026 (online) | Show about 10 to 15%: GitHub set up, every member present, group discussion of the features | Plan drafted in `docs/UPDATE-1-PLAN.md`: a running skeleton and the first thin MAP slice. Not started. Time and format unconfirmed |
-| Update 1 (30%) | MAP works: interview, Role Map, a forgotten duty found, initial cover check | Not started. Date unknown |
+| Progress, 26 Nov 2026 (online) | Show about 10 to 15%: GitHub set up, every member present, group discussion of the features | **Done.** Online presentation on 26 November; all four members attended. |
+| Update 1 (30%) | MAP works: interview, Role Map, a forgotten duty found, initial cover check | Implementation working; checkpoint date unconfirmed |
 | Update 2 (60%) | HOLD works: a change typed in plain words is understood and re-planned | Not started |
 | Final (100%) | All three stages, tests green, AI measured | Not started |
 
 ## What works now
 
-**On `main`** (all synthetic data; 94 backend tests in CI, plus the frontend type check and build):
-- **Backend (T1):** FastAPI and SQLite, seeded accounts, sign-in with a signed session cookie, `GET /api/me`, `GET /api/cases` and `GET /api/cases/{id}` (with the employee's and manager's names) with a server-side permission check, `GET /healthz`. `backend/README.md` says how to run it.
-- **Evidence rules (T4, Nazha):** R1 (is the quote really in the employee's words) and R2 (a suggested duty counts only after a person confirms it), with tests and CI.
-- **Synthetic cases (T7, Nazha):** three cases with answer keys in `eval/`, in English, Banglish and Bangla.
-- **AI gateway (T3, Mahadi):** `extract_duties` with a replay adapter and one recorded Banglish reply. **It is replay only: no live model is chosen, so every run is a recording and must be called one.**
-- **Frontend skeleton (T2, Tonni):** React, Vite and TypeScript in `frontend/`: sign-in, the case list and the case page with the Role Map. `frontend/README.md` says how to run it.
+The hosted demo uses synthetic data only. The Sunday update is approximately halfway through the planned product.
 
-- **Interview and confirm routes (T5, Maruf):** `POST /api/cases/{id}/interview/reply` and `PATCH /api/cases/{id}/duties/{duty_id}` join the gateway, the rules and an audit event. How it works: `docs/CODE-EXPLANATION.md`.
-- **Replay fixtures (T8, Mahadi):** the gateway answers all three synthetic cases (English, Banglish, Bangla) in replay mode, checked against their answer keys. The replies were written from those keys, so this tests the plumbing, not model accuracy.
-- **Selenium browser tests (T9 and T13, Nazha):** `e2e/` (`python -m pytest e2e -v`, needs Chrome; not in CI). T9 covers sign-in, Role Map, 403, 404, and sign-out (5 tests, merged in #35); T13 adds `e2e/test_cover_flow.py` for the full cover flow and module-scoped server isolation in `e2e/conftest.py` (6 tests total, in review on `feature/t13-selenium-cover`).
-- **Frontend restyle (T2, Tonni):** the Congress look (decision 34). The screens are still sign-in, the case list and the case page; the other screens are not built.
-- **Interview, Cover and audit screens (T6 and T14 in part; Maruf for Tonni, in review):** the four-stage bridge (Map, Cover, Hold, Fit), the interview with confirm, dismiss and hours, the Cover tab (proposal, rules R3, R4 and R9, approval, spare hours) and the audit log. Replies are recordings and the cover proposal and rules are stand-ins; each screen says so. Not built: the overview, the People page, Hold and Fit.
-- **Cover plan routes (T11, Maruf; merged in #43; 115 tests after the review fixes):** cover, availability, assignment, approve, audit and people routes, with `propose_cover` (real, T12, replay only) and the rules R3, R4 and R9 (real, T13, `backend/app/rules/cover.py`, first written by Maruf on 2026-12-18 and handed to Nazha). The cover contract they follow is **proposed, not agreed**; Nazha has said she will not sign it off until the points in her review of #43 are answered (the fixes are in the review-fixes pull request). How it works: `docs/CODE-EXPLANATION.md`.
+| Area | Current implementation |
+|---|---|
+| Backend (T1, T5, T11) | Sign-in, server-side permissions, cases, interview, duty confirmation and hours, cover plan and assignment routes, approval, audit and people |
+| AI gateway (T3, T8, T12) | Three synthetic replay scenarios; optional live Groq interview. Cover proposals are replay only. Model accuracy is still unmeasured |
+| Rules (T4, T13) | R1 exact evidence, R2 confirmation, R3 cover dates, R4 weekly capacity, R9 manager approval |
+| Frontend (T2, T6, T14) | Sign-in, Overview, People, case list, four-stage bridge, Map, Cover, audit. Congress-style shell, sign-in and case list merged in #72–#74 |
+| Quality (T9, T13) | Backend and evaluation tests in CI; six local Selenium browser flows. Frontend checks run separately |
+| Hosting | [Vercel app](https://shetu-lab.vercel.app), [Render API](https://shetu-jgiv.onrender.com), Neon PostgreSQL; SQLite for local/test |
+| Learning guide | [GitHub Pages](https://team-anomaly-ai.github.io/shetu/) and [local guide](learn/index.html) |
 
-The learning guide is online at https://team-anomaly-ai.github.io/shetu/ and in `docs/learn/index.html`. The full plan, slides and Excel draft are in `docs/planning/`.
-
-- **Live AI (Maruf; #59 to #62):** `SHETU_AI_MODE=live` sends the interview to Groq (default model `qwen/qwen3.8-27b`, as in Shetu Congress); replay stays the default and what the tests use. The Cover proposal (T12) is **still a recording**. Key in `backend/.env` locally and in Render's settings when hosted; never in git.
-- **T12, T13 (#55, #56, #57, #58):** `propose_cover` in the gateway (Mahadi, replay), rules R3, R4, R9 in `backend/app/rules/cover.py` with unit tests (Maruf wrote, Nazha improved in #57), and Nazha's Selenium cover flow (6 browser tests pass on Windows and macOS; not in CI).
-- **Hosted online (#63 to #66, #68):** app https://shetu-lab.vercel.app (Vercel), API https://shetu-jgiv.onrender.com (Render, shows a status page at its root), database Neon (Postgres through `psycopg`; SQLite stays the default locally and in tests). Steps: `docs/DEPLOY.md`. The Render free plan sleeps after about 15 minutes; the first request then takes about 30 seconds. While `SHETU_AI_MODE=live` the public link spends the Groq quota: set it back to `replay` after Sunday.
+The cover contract is still proposed (decision 35). Hold and Fit, the leave calendar, the colleague duty view, rules R5–R8 and model accuracy evaluation are unfinished. The API status page is being refreshed on a separate branch; the JSON health contract is unchanged.
 
 ## In progress
 
 | Board row | What | Who | Where |
 |---|---|---|---|
-| T14 | Overview and People merged (#70); shell and sign-in redesigns merged (#73, #72); case list redesign in review (#74). Case page next; leave calendar pending. | Tonni | PR #74 |
-| Sunday update | Outline of who shows what, the click-through order and what is not done | Maruf (each member checks their own row) | PR #67, open |
+| T14 | Overview and People merged (#70); shell and sign-in redesigns merged (#73, #72); case list redesign merged (#74). Case page next; leave calendar pending. | Tonni | Redesign brief |
+| Sunday update | Outline of who shows what, the click-through order and what is not done | Maruf (each member checks their own row) | PR #67, merged |
 | Cover contract | Decision 35 and `docs/API-CONTRACT.md` are still **not confirmed** by Tonni, Mahadi and Nazha | Tonni, Mahadi, Nazha | asked in a comment on PR #67 |
 
 ## Next up
 
-1. **Update 2 plan** (`docs/UPDATE-2-PLAN.md`, merged in #41): the stages are Map, Cover, Hold, Fit (decision 35, proposed). T12 `propose_cover` (Mahadi), T13 rules R3, R4, R9 and the cover Selenium flow (Nazha), T14 frontend: T6 first, then the overview, Cover tab and audit (Tonni), T11 routes (Maruf, merged in #43; review fixes in the next pull request). Class 03 homework: `docs/homework/class-03/README.md`. Record settled product decisions in `docs/DECISIONS.md`.
-2. Get the FastAPI, React/Vite and SQLite foundation running, including sign-in, CI and the AI gateway with replay. Then connect interview, evidence, confirmation, and dated cover approval as one flow.
-3. Write the first six synthetic cases in parallel. Compare live model candidates on those cases and prepare a labeled replay for the checkpoint. Attempt the HOLD change-parsing spike once the MAP path is working.
-4. Stretch, in order: hourglass chart, then voice input (first stretch feature, after HOLD works).
+1. Verify the live demo and local backup with the full team before the 20 December project update. Follow [Sunday update outline](SUNDAY-UPDATE-OUTLINE.md).
+2. Complete the case page, Map and Cover screen redesigns in the order of the [redesign brief](REDESIGN-FROM-CONGRESS.md).
+3. Confirm the cover contract with all affected owners and address remaining review points.
+4. Build Hold and Fit, evaluate model quality and complete the remaining rules according to the checkpoint plan.
+5. Stretch features remain after the core flow. The Class 03 homework is tracked in [its own repository](https://github.com/team-anomaly-ai/cse3422-lab03-homework).
 
 ## Known problems and open questions
 

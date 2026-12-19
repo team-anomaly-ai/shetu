@@ -8,7 +8,7 @@ This is the live coordination file for the four members and their AI assistants.
 
 Keep it short and true. If this file disagrees with GitHub, **GitHub wins**: check `origin/main`, open pull requests and Issues, then fix this file.
 
-Last updated: 2026-11-23. The owners below are **confirmed**: all four members accepted their areas on 23 November 2026 (reported by Maruf). The shared contract (`docs/API-CONTRACT.md`) is **agreed** (23 November 2026).
+Last updated: 2026-12-19. The owners below are **confirmed**: all four members accepted their areas on 23 November 2026 (reported by Maruf). The shared contract (`docs/API-CONTRACT.md`) is **agreed** (23 November 2026).
 
 ## How to use this file (members and AI assistants)
 
@@ -46,7 +46,7 @@ Target: the 10 to 15% progress presentation on **Thursday 26 November 2026**. ID
 
 | ID | Work item | Owner | Status | Needs | Produces (what others rely on) | Issue / PR |
 |---|---|---|---|---|---|---|
-| T1 | Backend skeleton: health route, seeded synthetic accounts, sign-in, `GET /api/cases/{id}` with a permission check (colleague gets 403) | Maruf | Done (merged, PR #23; 28 tests pass) | nothing | The running API and the case route in `docs/API-CONTRACT.md`; `backend/app/models.py` (User, Case, Duty) | branch PR #23 |
+| T1 | Backend skeleton: health route, seeded synthetic accounts, sign-in, `GET /api/cases/{id}` with a permission check (colleague gets 403) | Maruf | Done (merged, PR #23); status page and repository refresh in Issue #75 | nothing | The running API and the case route in `docs/API-CONTRACT.md`; `backend/app/models.py` (User, Case, Duty) | branch PR #23 |
 | T2 | Frontend skeleton: login screen and the case page in the Shetu look | Tonni | In review (pull request for Issue #28; no stubs) | T1 (merged, with names and the case list from PR #29) | A running React + TypeScript app in `frontend/`: sign-in, the case list from `GET /api/cases`, `GET /api/cases/{id}` shown with names and its Role Map, error screens for 401, 403 and 404; `src/api/types.ts` and `src/api/client.ts` for T6 to reuse | Issue #28, branch `feature/28-frontend-skeleton`; restyled after Congress in the "Congress look" pull request |
 | T3 | AI gateway: interface, replay adapter, first prompt and its Pydantic schema, one Banglish fixture | Mahadi | Done (merged, PR #25) | the Duty shape in the contract | `extract_duties(turns, job_description_lines)` in `backend/app/ai/gateway.py`, working in replay mode only (no live model yet). Returns `ExtractResult` (see the contract, section 3) or raises `GatewayError` | Issue #22, branch `feature/22-ai-gateway-replay` |
 | T4 | Rules R1 (quote check) and R2 (confirmation) as plain functions with tests; pytest set-up and a CI workflow | Nazha | Done (merged, PR #21) | the Duty shape in the contract | `check_quote(...)`, `counts_as_fact(...)` / `can_count(...)`, pytest & CI in `backend/app/rules/evidence.py` | branch `feature/t4-evidence-rules` |
@@ -135,10 +135,11 @@ Append only; newest at the bottom. One line each: date, who to who, what is now 
 | 2026-12-18 | Tonni | Maruf, Nazha | T14: Overview and People pages are in a pull request, plus three UI fixes: the employee chat stripe, `scroll-margin-top` on `.bridge-tab` (Nazha's sticky-header click problem) and the functional duties update in `CasePage.tsx` (Nazha's overlapping `PATCH` problem). Nazha: please rerun `e2e/` against it. No contract change. |
 | 2026-12-18 | Tonni | Maruf, Nazha | Redesign step 2 (the app frame, brief item 2) is in a pull request: the crimson Congress sidebar and logo. Selenium hooks unchanged; `python -m pytest e2e` gives 6 passed on this branch. |
 | 2026-12-19 | Tonni | Maruf, Nazha | Redesign step 4 (the case list, brief item 4) is in a pull request: status tabs, List and Cards views and the mini bridge. Selenium hooks unchanged (`case-card-<id>` is on the opening link in both views); `python -m pytest e2e` gives 6 passed. Maruf: see the new row in "Requests waiting for a person" (status, job title, create route). Items 2 and 3 (#73, #72) are merged. |
+| 2026-12-19 | Maruf | everyone | Repository refresh (Issue #75): README, docs index and contribution guide organize the existing files. Use the docs index to find the relevant source; keep paths stable and update it when adding docs. The Render API root now has a branded status page with real database health and configuration-only AI information. Homework stays in its separate repo. |
+| 2026-11-28 | Nazha | Tonni, Maruf | T9 Selenium E2E browser suite added in `e2e/` (`python -m pytest e2e -v`, 5 passing flows against live Vite + FastAPI) on `feature/selenium-e2e`. |
+| 2026-12-18 | Maruf | Tonni | #70 is merged (thank you). Next: redesign every screen from the Congress build, top to bottom, as written in `docs/REDESIGN-FROM-CONGRESS.md` (also a row in "Requests waiting for a person"). Tonni's AI assistant reads that file first and works one screen per pull request, so each can be reviewed and merged quickly.
+| 2026-12-18 | Tonni | Maruf | Redesign step 1 (sign-in screen, brief item 3) is in a pull request: the Congress scene and slogan. Selenium hooks unchanged. Next: the case list, the case page and the bridge, then MAP and COVER. |
 
 ## Known conflicts and open questions
 
 - None recorded. Add a line here when two parts disagree (for example two people need different shapes for the same data), with who has to decide.
-| 2026-11-28 | Nazha | Tonni, Maruf | T9 Selenium E2E browser suite added in `e2e/` (`python -m pytest e2e -v`, 5 passing flows against live Vite + FastAPI) on `feature/selenium-e2e`. |
-| 2026-12-18 | Maruf | Tonni | #70 is merged (thank you). Next: redesign every screen from the Congress build, top to bottom, as written in `docs/REDESIGN-FROM-CONGRESS.md` (also a row in "Requests waiting for a person"). Tonni's AI assistant reads that file first and works one screen per pull request, so each can be reviewed and merged quickly.
-| 2026-12-18 | Tonni | Maruf | Redesign step 1 (sign-in screen, brief item 3) is in a pull request: the Congress scene and slogan. Selenium hooks unchanged. Next: the case list, the case page and the bridge, then MAP and COVER. |

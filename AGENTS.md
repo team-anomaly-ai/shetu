@@ -6,6 +6,10 @@ You are an AI coding assistant helping one member of **Team Anomaly** on **Shetu
 
 The CSE 3422 Lab 03 homework ("from software to a product people love") is about a separate app people use every day, the GitHub pull request page. It is **not about Shetu** and it does not belong in this repository. It lives in its own repository, `team-anomaly-ai/cse3422-lab03-homework` (clone it into its own folder; its `AGENTS.md` explains what to do). If a member asks you for homework work (the teardown, interviews, product canvas, screens or payments), tell them to open that repository, and do not write homework files here. Shetu's project update for Sunday 20 December is a separate task and stays here.
 
+## Documentation entry points
+
+Start with [README.md](README.md) for setup and the demo, [docs/README.md](docs/README.md) for document navigation, and [CONTRIBUTING.md](CONTRIBUTING.md) for the team workflow. Keep the documentation index current when adding files, and keep existing links stable. The project state and team board are the current sources for status and ownership.
+
 ## Before you do anything
 
 1. Run `git fetch` and check whether your local `main` is behind `origin/main`. **Never work from a stale copy.**
@@ -56,7 +60,7 @@ Do not add a dependency without the team agreeing in an Issue.
 
 ## Folder map
 
-> Keep this current. `backend/` exists (skeleton, T1). `frontend/` exists (skeleton, T2). `eval/` does not exist yet.
+> See [docs/README.md](docs/README.md) for the document index. Backend, frontend, eval and e2e all exist.
 
 ```
 AGENTS.md            this file (CLAUDE.md, GEMINI.md and .github/copilot-instructions.md point here)

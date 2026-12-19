@@ -1,4 +1,4 @@
-# Shetu backend (FastAPI + SQLite)
+# Shetu API
 
 The API that the React app talks to. Owner: Maruf (board row T1). How it works, file by file: [`docs/CODE-EXPLANATION.md`](../docs/CODE-EXPLANATION.md).
 
@@ -15,7 +15,7 @@ python -m app.seed                 # creates backend/shetu.db with the synthetic
 uvicorn app.main:app --reload      # http://127.0.0.1:8000
 ```
 
-Then open http://127.0.0.1:8000/docs for the interactive API page (FastAPI makes it from the code), or http://127.0.0.1:8000/healthz to check it is up.
+Then open http://127.0.0.1:8000 for the branded status page, http://127.0.0.1:8000/docs for interactive API documentation, or http://127.0.0.1:8000/healthz for the JSON health contract. The status page reports database health and AI configuration without calling a model.
 
 If you use `uv`: `uv venv .venv` then `uv pip install -p .venv -r requirements-dev.txt`.
 

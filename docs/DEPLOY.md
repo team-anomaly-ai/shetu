@@ -24,7 +24,7 @@ In the `shetu` web service, open **Environment** and set:
 | `SHETU_AI_MODE` | `replay`, or `live` to use Groq |
 | `GROQ_API_KEY` | your own Groq key (only for `live`) |
 
-Save. Render restarts. A healthy start creates the tables and the demo data in Neon. Check `https://<your-service>.onrender.com/healthz`.
+Save. Render restarts. A healthy start creates the tables and the demo data in Neon. Check the branded status page at the service root, and `https://<your-service>.onrender.com/healthz` for JSON monitoring. The status page checks the database and reports configured AI mode without making a model call.
 
 ## 3. App: Vercel
 
@@ -37,7 +37,7 @@ Save. Render restarts. A healthy start creates the tables and the demo data in N
 - Render's free instance sleeps after about 15 minutes without visits and takes up to a minute to wake. Open the app a few minutes early.
 - Anyone with the link can sign in with the demo accounts (password `shetu-demo`). Never put real data in it.
 - With `live`, strangers can spend your free Groq quota. Keep `replay` unless you are presenting.
-- Not yet tried against a real Neon database: if the API fails to start, copy the Render log to Maruf.
+- If the database is unreachable, check the root status page and Render logs. Share sanitized diagnostics with Maruf.
 
 ## Serving the app from the API too (optional)
 

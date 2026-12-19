@@ -57,3 +57,34 @@ def test_api_alone_shows_a_status_page_at_the_root(tmp_path, monkeypatch):
     r = client.get("/")
     assert r.status_code == 200 and "Shetu API" in r.text and "text/html" in r.headers["content-type"]
     assert client.get("/nope").status_code == 404
+
+def test_status_page_reports_configuration_without_calling_model(tmp_path, monkeypatch):
+    monkeypatch.delenv("SHETU_FRONTEND_DIR", raising=False)
+    monkeypatch.setenv("SHETU_AI_MODE", "live")
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-test-token")
+    client = TestClient(create_app(database_url=f"sqlite:///{tmp_path / 'status.db'}"))
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "API and database operational" in response.text
+    assert "Groq configured" in response.text
+    assert "synthetic-test-token" not in response.text
+    assert response.headers["cache-control"] == "no-store"
+    assert client.get("/healthz").json() == {"status": "ok", "database": "ok"}
+
+
+def test_status_page_reports_degraded_database(tmp_path, monkeypatch):
+    from app.db import get_db
+
+    class UnreachableDatabase:
+        def execute(self, statement):
+            raise RuntimeError("private connection details")
+
+    monkeypatch.delenv("SHETU_FRONTEND_DIR", raising=False)
+    app = create_app(database_url=f"sqlite:///{tmp_path / 'status.db'}")
+    app.dependency_overrides[get_db] = lambda: UnreachableDatabase()
+    client = TestClient(app)
+    response = client.get("/")
+    assert response.status_code == 503
+    assert "Database unavailable" in response.text
+    assert "private connection details" not in response.text
+    assert client.get("/healthz").json() == {"status": "degraded", "database": "unreachable"}
