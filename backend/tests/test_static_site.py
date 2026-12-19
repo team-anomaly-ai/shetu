@@ -88,3 +88,12 @@ def test_status_page_reports_degraded_database(tmp_path, monkeypatch):
     assert "Database unavailable" in response.text
     assert "private connection details" not in response.text
     assert client.get("/healthz").json() == {"status": "degraded", "database": "unreachable"}
+
+
+def test_reference_routes_are_not_swallowed_by_frontend(tmp_path, monkeypatch):
+    client = site(tmp_path, monkeypatch)
+    assert "Scalar.createApiReference" in client.get("/docs").text
+    assert "swagger" in client.get("/swagger").text.lower()
+    health = client.get("/healthz", headers={"Accept": "text/html"})
+    assert "API and database operational" in health.text
+    assert "INDEX" not in health.text

@@ -15,7 +15,7 @@ python -m app.seed                 # creates backend/shetu.db with the synthetic
 uvicorn app.main:app --reload      # http://127.0.0.1:8000
 ```
 
-Then open http://127.0.0.1:8000 for the branded status page, http://127.0.0.1:8000/docs for interactive API documentation, or http://127.0.0.1:8000/healthz for the JSON health contract. The status page reports database health and AI configuration without calling a model.
+Then open http://127.0.0.1:8000 for the branded status page, http://127.0.0.1:8000/docs for interactive Scalar API documentation (Swagger UI at /swagger), or http://127.0.0.1:8000/healthz for the health page. Requests with Accept: application/json or ordinary script requests retain the JSON health contract. The status page reports database health and AI configuration without calling a model.
 
 If you use `uv`: `uv venv .venv` then `uv pip install -p .venv -r requirements-dev.txt`.
 
@@ -39,7 +39,7 @@ All passwords are `shetu-demo`. Nobody here is a real person.
 | `u-farhana` | Farhana Islam | hr | every case |
 | `u-tania`, `u-rafiq`, `u-imran` | cover colleagues | colleague | no case yet (403) |
 
-**To try the interview** (replay mode): sign in as `u-sabbir` (employee of `case-2`, who starts with an empty Role Map) and POST this to `/api/cases/case-2/interview/reply` from the interactive page at `/docs`:
+**To try the interview** (replay mode): sign in as `u-sabbir` (employee of `case-2`, who starts with an empty Role Map) and POST this to `/api/cases/case-2/interview/reply` from the interactive page at `/docs` (or `/swagger`):
 
 ```json
 {"turns": [{"role": "assistant", "text": "Apnar sprotahik kaj ki ki?"},

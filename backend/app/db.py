@@ -10,7 +10,7 @@
 
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -57,3 +57,12 @@ def get_db() -> Iterator[Session]:
         yield db
     finally:
         db.close()
+
+
+def database_reachable(db: Session) -> bool:
+    """Check the database without exposing connection details to a caller."""
+    try:
+        db.execute(text("SELECT 1"))
+        return True
+    except Exception:
+        return False

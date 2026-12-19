@@ -62,3 +62,50 @@ def test_passwords_are_stored_only_as_salted_hashes(client):
     assert verify_password("shetu-demo", stored)
     # The same password hashed twice gives different results because of the random salt.
     assert hash_password("same") != hash_password("same")
+
+
+def test_health_content_negotiation(client):
+    for accept in ("*/*", "application/json", "text/html;q=0", "application/json;q=1,text/html;q=0.5"):
+        response = client.get("/healthz", headers={"Accept": accept})
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok", "database": "ok"}
+        assert "accept" in {item.strip().lower() for item in response.headers["vary"].split(",")}
+    response = client.get("/healthz", headers={"Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "API and database operational" in response.text
+    assert "JSON response" in response.text
+    assert response.headers["cache-control"] == "no-store"
+
+
+def test_health_html_keeps_degraded_status_and_hides_details(client):
+    from app.db import get_db
+
+    class UnreachableDatabase:
+        def execute(self, statement):
+            raise RuntimeError("private connection details")
+
+    client.app.dependency_overrides[get_db] = lambda: UnreachableDatabase()
+    response = client.get("/healthz", headers={"Accept": "text/html"})
+    assert response.status_code == 503
+    assert "Database unavailable" in response.text
+    assert "unreachable" in response.text
+    assert "private connection details" not in response.text
+    assert client.get("/healthz").json() == {"status": "degraded", "database": "unreachable"}
+
+
+def test_api_reference_uses_openapi_and_keeps_swagger(client):
+    reference = client.get("/docs")
+    assert reference.status_code == 200
+    assert "Scalar.createApiReference" in reference.text
+    assert "integrity=" in reference.text
+    assert '"/openapi.json"' in reference.text
+    assert '"agent": {"disabled": true}' in reference.text
+    assert "/swagger" in reference.text
+    assert client.get("/swagger").status_code == 200
+    schema = client.get("/openapi.json").json()
+    assert "/api/login" in schema["paths"]
+    responses = schema["paths"]["/healthz"]["get"]["responses"]
+    assert "application/json" in responses["200"]["content"]
+    assert "text/html" in responses["200"]["content"]
+    assert "503" in responses
